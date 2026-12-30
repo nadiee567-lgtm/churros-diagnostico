@@ -1,5 +1,7 @@
 # Diagnóstico (prototipo para ChurrOS)
 
+[English](README.en.md)
+
 Dice qué anda mal en tu PC, qué programas se cerraron solos y por qué, y arma un informe para pedir
 ayuda. La idea viene de [mintreport](https://github.com/linuxmint/mintreport), escrita desde cero en
 Python, GTK 4 y libadwaita. El informe sigue lo que pide el
@@ -15,6 +17,8 @@ Python, GTK 4 y libadwaita. El informe sigue lo que pide el
 ./churros-diagnostico componentes   # BIOS, batería, temperaturas, USB y piezas
 ./churros-diagnostico informe > informe.md
 ```
+
+Sale en español o en inglés según el idioma de la PC. Para forzarlo: `LANGUAGE=en ./churros-diagnostico`.
 
 Necesita `python3-gi`, `gir1.2-adw-1` y systemd en Debian 13; `python-gobject` y `libadwaita` en Arch.
 Opcionales: `pciutils` (piezas y controladores), `usbutils` (nombres de USB), `udisks2` (salud del disco) y
@@ -49,6 +53,7 @@ Lo que no pudo revisar aparece aparte: nunca lo cuenta como bueno.
 | `problemas.py` | Las revisiones. Para agregar una: escribe la función y ponla en `REVISIONES`. |
 | `componentes.py` | Placa, batería, temperaturas, USB y PCI. |
 | `actividad.py` | Qué programas usan más memoria y procesador. |
+| `idioma.py`, `po/` | Traducciones. Tras cambiar un texto: edita `po/en.po` y corre `./traducir.sh`. |
 | `tapar.py` | Tapa lo personal. |
 | `informe.py` | Arma el informe. |
 | `ventana.py` | La ventana. |

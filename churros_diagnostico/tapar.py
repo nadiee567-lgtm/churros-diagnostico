@@ -10,9 +10,13 @@ import re
 import socket
 from pathlib import Path
 
+from .idioma import _
+
 GENERICOS = {'root', 'user', 'usuario', 'localhost', 'churros', 'debian', 'linux', 'live', 'home', 'system',
              'admin', 'administrator', 'session', 'desktop', 'arch', 'niri', 'xfce'}
 UNIDADES = ('service', 'scope', 'slice', 'socket', 'timer', 'mount', 'target', 'device', 'path', 'automount', 'swap')
+
+MARCAS = {'[clave]': _('[clave]'), '[usuario]': _('[usuario]'), '[correo]': _('[correo]'), '[red]': _('[red]')}
 
 CLAVE = r'''(?:pass(?:word|wd|phrase)?|contrase[ñn]a|clave|secret|token|api[_-]?key|access[_-]?key|
             psk|authorization|cookie|session[_-]?id)'''
@@ -67,4 +71,7 @@ def tapar(texto, propios=None):
         texto = patron.sub(_ip, texto)
     for palabra, por in nombres_propios() if propios is None else propios:
         texto = re.sub(rf'(?<![^\W_]){re.escape(palabra)}(?![^\W_])', lambda _m, por=por: por, texto, flags=re.I)
+    # Se tapa siempre con las mismas marcas y se traducen al final: así las reglas no cambian con el idioma.
+    for marca, traducida in MARCAS.items():
+        texto = texto.replace(marca, traducida)
     return texto

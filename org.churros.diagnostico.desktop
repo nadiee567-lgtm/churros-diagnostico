@@ -1,8 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Diagnóstico
+Name[en]=Diagnostics
 Comment=Mira qué anda mal en tu PC y prepara un informe para pedir ayuda
+Comment[en]=See what is wrong with your PC and prepare a report to ask for help
 Exec=churros-diagnostico
 Icon=utilities-system-monitor-symbolic
 Categories=System;
 Keywords=error;fallo;informe;ayuda;cierre;
+Keywords[en]=error;crash;report;help;troubleshoot;

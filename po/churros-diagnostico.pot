@@ -1,0 +1,643 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the churros-diagnostico package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: churros-diagnostico\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+msgid "El sistema (núcleo)"
+msgstr ""
+
+msgid "Red"
+msgstr ""
+
+msgid "Gráfica"
+msgstr ""
+
+msgid "Sonido"
+msgstr ""
+
+msgid "Disco"
+msgstr ""
+
+msgid "Procesador"
+msgstr ""
+
+msgid "Esta PC no enseña sus puertos USB."
+msgstr ""
+
+msgid "Sin nombre"
+msgstr ""
+
+#, python-brace-format
+msgid "{dias} d {horas} h"
+msgstr ""
+
+#, python-brace-format
+msgid "{horas} h {minutos} min"
+msgstr ""
+
+msgid "No disponible"
+msgstr ""
+
+msgid "Activado"
+msgstr ""
+
+msgid "Desactivado"
+msgstr ""
+
+msgid "Placa"
+msgstr ""
+
+msgid "Fecha del BIOS"
+msgstr ""
+
+msgid "Arranque seguro"
+msgstr ""
+
+msgid "Tardó en arrancar"
+msgstr ""
+
+msgid "Encendida desde hace"
+msgstr ""
+
+msgid "Batería"
+msgstr ""
+
+#, python-brace-format
+msgid "Conserva {n} % de su capacidad de fábrica"
+msgstr ""
+
+#, python-brace-format
+msgid ", {n} cargas"
+msgstr ""
+
+#, python-brace-format
+msgid "Temperatura: {pieza}"
+msgstr ""
+
+msgid "No se pudo leer"
+msgstr ""
+
+#, python-brace-format
+msgid "controlador {nombre}"
+msgstr ""
+
+msgid "sin controlador propio"
+msgstr ""
+
+msgid "Nada"
+msgstr ""
+
+msgid "Placa y estado"
+msgstr ""
+
+msgid "Conectado por USB"
+msgstr ""
+
+msgid "Dentro de la PC"
+msgstr ""
+
+#, python-brace-format
+msgid "Falta el programa {programa}."
+msgstr ""
+
+#, python-brace-format
+msgid "{programa} tardó demasiado."
+msgstr ""
+
+#, python-brace-format
+msgid "código {n}"
+msgstr ""
+
+msgid ""
+"Tu usuario no puede leer el diario del sistema. Se arregla agregándolo al "
+"grupo systemd-journal."
+msgstr ""
+
+msgid "Quiso usar memoria que no era suya. Es un error del programa."
+msgstr ""
+
+msgid "Notó un error grave y se detuvo él mismo."
+msgstr ""
+
+msgid ""
+"No pudo leer un archivo o la memoria. Puede ser el programa, el disco lleno "
+"o la RAM."
+msgstr ""
+
+msgid ""
+"Usó una instrucción que tu procesador no conoce. Puede ser una versión para "
+"otra PC."
+msgstr ""
+
+msgid ""
+"Hizo una cuenta imposible, como dividir entre cero. Es un error del programa."
+msgstr ""
+
+msgid "Intentó algo que el sistema le tiene prohibido."
+msgstr ""
+
+msgid "Quiso escribir un archivo más grande de lo permitido."
+msgstr ""
+
+msgid "Alguien o algo le pidió cerrarse y guardar un registro."
+msgstr ""
+
+msgid "No reconozco la causa de este cierre."
+msgstr ""
+
+#, python-brace-format
+msgid "una vez"
+msgid_plural "{n} veces"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "desconocido"
+msgstr ""
+
+msgid "sin escritorio"
+msgstr ""
+
+msgid "Sistema"
+msgstr ""
+
+msgid "Versión"
+msgstr ""
+
+msgid "desconocida"
+msgstr ""
+
+msgid "Edición"
+msgstr ""
+
+msgid "Arquitectura"
+msgstr ""
+
+msgid "Núcleo"
+msgstr ""
+
+msgid "Escritorio"
+msgstr ""
+
+msgid "sin sesión gráfica"
+msgstr ""
+
+msgid "Equipo"
+msgstr ""
+
+msgid "Memoria"
+msgstr ""
+
+msgid "Disco del sistema"
+msgstr ""
+
+#, python-brace-format
+msgid "{libre} libres de {total}"
+msgstr ""
+
+msgid "Tu PC"
+msgstr ""
+
+msgid "Modelo, procesador, gráfica, memoria y disco"
+msgstr ""
+
+msgid "Servicios que fallaron"
+msgstr ""
+
+msgid "Con sus últimos mensajes"
+msgstr ""
+
+msgid "Programas que se cerraron solos"
+msgstr ""
+
+msgid "En los últimos 30 días"
+msgstr ""
+
+msgid "Componentes"
+msgstr ""
+
+msgid "BIOS, batería, temperaturas, USB y piezas con su controlador"
+msgstr ""
+
+msgid "Errores del sistema"
+msgstr ""
+
+msgid "Puede mencionar archivos, programas o páginas que usas"
+msgstr ""
+
+#, python-brace-format
+msgid "{veces}, la última el {fecha}"
+msgstr ""
+
+msgid "(vacío, o tu usuario no puede leerlo)"
+msgstr ""
+
+msgid "sin paquete"
+msgstr ""
+
+msgid "señal desconocida"
+msgstr ""
+
+msgid "- systemd-coredump no está instalado: los cierres no se registran."
+msgstr ""
+
+msgid "Ninguno."
+msgstr ""
+
+#, python-brace-format
+msgid "No se pudo leer. {e}"
+msgstr ""
+
+#, python-brace-format
+msgid "Hecho con Diagnóstico {version}"
+msgstr ""
+
+msgid "Sin opciones abre la ventana."
+msgstr ""
+
+msgid "qué anda mal"
+msgstr ""
+
+msgid "programas que se cerraron solos"
+msgstr ""
+
+msgid "qué programas usan más memoria y procesador"
+msgstr ""
+
+msgid "BIOS, batería, temperaturas, USB y piezas"
+msgstr ""
+
+msgid "escribe el informe para pedir ayuda, sin mandarlo"
+msgstr ""
+
+msgid "agrega BIOS, batería, USB y piezas"
+msgstr ""
+
+msgid "agrega los errores del sistema"
+msgstr ""
+
+msgid "Léelo antes de compartirlo: puede quedar algo personal."
+msgstr ""
+
+msgid "Los cierres no se registran: falta instalar systemd-coredump."
+msgstr ""
+
+msgid "GRAVE"
+msgstr ""
+
+msgid "aviso"
+msgstr ""
+
+#, python-brace-format
+msgid "No se pudo revisar: {nombre}. {motivo}"
+msgstr ""
+
+msgid "No encontré problemas"
+msgstr ""
+
+msgid "En lo que pude revisar."
+msgstr ""
+
+#, python-brace-format
+msgid "Casi no queda espacio en {ruta}"
+msgstr ""
+
+msgid ""
+"Quita núcleos viejos antes de actualizar, o la actualización puede fallar."
+msgstr ""
+
+msgid "El disco está casi lleno"
+msgstr ""
+
+#, python-brace-format
+msgid "Quedan {tamano} en {ruta}. Vacía la papelera y borra lo que no uses."
+msgstr ""
+
+#, python-brace-format
+msgid "Falló el servicio {servicio}"
+msgstr ""
+
+#, python-brace-format
+msgid "{servicio}. En la app Servicios puedes ver por qué."
+msgstr ""
+
+msgid "Algo de tu sesión terminó con error"
+msgstr ""
+
+#, python-brace-format
+msgid "El disco {modelo} avisa que puede fallar"
+msgstr ""
+
+msgid ""
+"Copia ya tus archivos importantes a otro lado. Luego revisa o cambia el "
+"disco."
+msgstr ""
+
+msgid ""
+"Ningún disco da datos de su salud (es normal en máquinas virtuales y USB)."
+msgstr ""
+
+msgid "Falta reiniciar"
+msgstr ""
+
+msgid "Una actualización termina de aplicarse cuando reinicies la PC."
+msgstr ""
+
+msgid "Una instalación se quedó a medias"
+msgstr ""
+
+msgid "Abre una terminal y corre: sudo dpkg --configure -a"
+msgstr ""
+
+#, python-brace-format
+msgid "{programa} se cerró solo {n} veces esta semana"
+msgstr ""
+
+msgid "Actualiza el sistema. Si sigue, crea un informe y repórtalo."
+msgstr ""
+
+msgid "El sistema no dice cuánta memoria queda."
+msgstr ""
+
+msgid "Casi no queda memoria libre"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Quedan {tamano}. Cierra programas; en «Qué usa más tu PC» ves cuáles gastan "
+"más."
+msgstr ""
+
+#, python-brace-format
+msgid "La memoria se acabó {veces} esta semana"
+msgstr ""
+
+#, python-brace-format
+msgid "El sistema tuvo que cerrar: {programas}. Usa menos programas a la vez."
+msgstr ""
+
+#, python-brace-format
+msgid "La PC se apagó de golpe {veces} este mes"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"La última, el {ultimo}. Pasa si se acaba la batería, se va la luz, o se "
+"traba y la apagas con el botón. Puede dañar archivos."
+msgstr ""
+
+msgid "La batería ya está gastada"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Conserva {n} % de lo que duraba nueva. Es normal con los años; se puede "
+"cambiar."
+msgstr ""
+
+#, python-brace-format
+msgid "{nombre}: está muy caliente ({grados} °C)"
+msgstr ""
+
+msgid "Destapa las rejillas, quita el polvo y no la uses sobre la cama."
+msgstr ""
+
+#, python-brace-format
+msgid "{tipo}: {nombre} no tiene controlador"
+msgstr ""
+
+msgid ""
+"Esa pieza no va a funcionar. Actualiza el sistema o pide ayuda con un "
+"informe."
+msgstr ""
+
+msgid "La hora no se ajusta sola"
+msgstr ""
+
+msgid ""
+"Con la hora mal, muchas páginas no abren. Activa la hora automática en "
+"Configuración."
+msgstr ""
+
+msgid "NetworkManager no sabe si hay internet."
+msgstr ""
+
+msgid "No hay red"
+msgstr ""
+
+msgid "Conéctate al Wi-Fi o revisa el cable."
+msgstr ""
+
+msgid "Hay red, pero no internet"
+msgstr ""
+
+msgid "Reinicia el módem o prueba con otra red."
+msgstr ""
+
+msgid "La red pide que inicies sesión"
+msgstr ""
+
+msgid "Abre el navegador y sigue los pasos de esa red."
+msgstr ""
+
+msgid "Espacio en disco"
+msgstr ""
+
+msgid "Servicios"
+msgstr ""
+
+msgid "Salud del disco"
+msgstr ""
+
+msgid "Reinicio pendiente"
+msgstr ""
+
+msgid "Paquetes"
+msgstr ""
+
+msgid "Cierres repetidos"
+msgstr ""
+
+msgid "Memoria agotada"
+msgstr ""
+
+msgid "Apagones"
+msgstr ""
+
+msgid "Temperatura"
+msgstr ""
+
+msgid "Controladores"
+msgstr ""
+
+msgid "Hora"
+msgstr ""
+
+msgid "Internet"
+msgstr ""
+
+#, python-brace-format
+msgid "Error de Diagnóstico: {error}"
+msgstr ""
+
+msgid "[clave]"
+msgstr ""
+
+msgid "[usuario]"
+msgstr ""
+
+msgid "[correo]"
+msgstr ""
+
+msgid "[red]"
+msgstr ""
+
+msgid "Diagnóstico"
+msgstr ""
+
+msgid "Revisar otra vez"
+msgstr ""
+
+msgid "Crear informe"
+msgstr ""
+
+msgid "Revisando tu PC…"
+msgstr ""
+
+msgid "No se pudo revisar"
+msgstr ""
+
+msgid "Necesita atención"
+msgstr ""
+
+#, python-brace-format
+msgid "No se pudo revisar todo ({n})"
+msgstr ""
+
+msgid "Tu PC no está guardando los cierres"
+msgstr ""
+
+msgid "Para guardar los siguientes, instala el paquete systemd-coredump."
+msgstr ""
+
+msgid "Ninguno"
+msgstr ""
+
+msgid "Mira más"
+msgstr ""
+
+msgid "Qué usa más tu PC"
+msgstr ""
+
+msgid "Los programas que gastan más memoria y procesador"
+msgstr ""
+
+msgid "Leyendo…"
+msgstr ""
+
+msgid "100 % es el procesador completo"
+msgstr ""
+
+#, python-brace-format
+msgid "{n:.0f} %"
+msgstr ""
+
+msgid "Está tranquilo"
+msgstr ""
+
+msgid "Medir otra vez"
+msgstr ""
+
+msgid "Qué pasó"
+msgstr ""
+
+msgid "Actualiza el sistema y vuelve a probar. Si sigue, repórtalo."
+msgstr ""
+
+#, python-brace-format
+msgid "y {veces} más"
+msgstr ""
+
+#, python-brace-format
+msgid "Se cerró {veces}"
+msgstr ""
+
+msgid "Detalles técnicos"
+msgstr ""
+
+msgid "Archivo"
+msgstr ""
+
+msgid "Paquete"
+msgstr ""
+
+msgid "Buscando…"
+msgstr ""
+
+msgid "No viene de un paquete del sistema"
+msgstr ""
+
+msgid "¿Qué quieres incluir?"
+msgstr ""
+
+msgid ""
+"Tapa tu usuario, claves, IP y correos. No se manda a ningún lado: primero lo "
+"lees y tú decides."
+msgstr ""
+
+msgid "Ver informe"
+msgstr ""
+
+msgid "Escribiendo el informe…"
+msgstr ""
+
+msgid "Tu informe"
+msgstr ""
+
+msgid "No se pudo crear"
+msgstr ""
+
+msgid "Texto del informe"
+msgstr ""
+
+msgid "Guardar…"
+msgstr ""
+
+msgid "Copiar"
+msgstr ""
+
+msgid "Abrir página de reportes"
+msgstr ""
+
+msgid "Léelo y borra lo que no quieras compartir"
+msgstr ""
+
+msgid "Informe copiado."
+msgstr ""
+
+#, python-brace-format
+msgid "No se pudo guardar: {message}"
+msgstr ""
+
+msgid "informe-churros.md"
+msgstr ""
+
+#, python-brace-format
+msgid "Guardado en {ruta}"
+msgstr ""
+
+#, python-brace-format
+msgid "No se pudo abrir el navegador: {message}"
+msgstr ""

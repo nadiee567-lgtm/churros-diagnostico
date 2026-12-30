@@ -5,9 +5,10 @@ import time
 from collections import Counter
 
 from .datos import INTERPRETES, leer
+from .idioma import _
 
 PAGINA = os.sysconf('SC_PAGE_SIZE')
-NUCLEO = 'El sistema (núcleo)'
+NUCLEO = _('El sistema (núcleo)')
 
 
 def _nombre(pid, comando):
@@ -34,7 +35,7 @@ def _procesos():
     """{(pid, inicio): (comando, es del núcleo, tiempo de procesador)}"""
     salida = {}
     for pid in filter(str.isdigit, os.listdir('/proc')):
-        antes, _, resto = leer(f'/proc/{pid}/stat').rpartition(')')     # el nombre puede traer paréntesis
+        antes, _par, resto = leer(f'/proc/{pid}/stat').rpartition(')')     # el nombre puede traer paréntesis
         c = resto.split()
         if len(c) > 19:
             salida[pid, c[19]] = antes.partition('(')[2], '2' in (pid, c[1]), int(c[11]) + int(c[12])

@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from . import componentes
 from .datos import NoSePudo, cierres, correr, leer, pedir_diario, servicios_con_fallo, tamano, veces
+from .idioma import _
 
 Problema = namedtuple('Problema', 'titulo consejo grave', defaults=(False,))
 
@@ -29,18 +30,18 @@ def espacio():
         lleno = d.free / d.total < 0.1
         if ruta.startswith('/boot'):
             if lleno:
-                salida.append(Problema(f'Casi no queda espacio en {ruta}',
-                                       'Quita núcleos viejos antes de actualizar, o la actualización puede fallar.'))
+                salida.append(Problema(_('Casi no queda espacio en {ruta}').format(ruta=ruta),
+                                       _('Quita núcleos viejos antes de actualizar, o la actualización puede fallar.')))
         elif lleno and d.free < 10e9:
             salida.append(Problema(
-                'El disco está casi lleno', f'Quedan {tamano(d.free)} en {ruta}. Vacía la papelera y borra lo que '
-                'no uses.', grave=d.free < 1e9))
+                _('El disco está casi lleno'), _('Quedan {tamano} en {ruta}. Vacía la papelera y borra lo que '
+                'no uses.').format(tamano=tamano(d.free), ruta=ruta), grave=d.free < 1e9))
     return salida
 
 
 def servicios():
-    salida = [Problema(f'Falló el servicio {u["description"] or u["unit"]}',
-                       f'{u["unit"]}. En la app Servicios puedes ver por qué.')
+    salida = [Problema(_('Falló el servicio {servicio}').format(servicio=u["description"] or u["unit"]),
+                       _('{servicio}. En la app Servicios puedes ver por qué.').format(servicio=u["unit"]))
               for u in servicios_con_fallo()]
     try:
         # Las apps abiertas desde el menú son «servicios» del usuario: sin repetir la misma app.
@@ -48,7 +49,7 @@ def servicios():
     except NoSePudo:
         propios = []        # sin sesión de systemd (por ejemplo, como root)
     if propios:
-        salida.append(Problema('Algo de tu sesión terminó con error', ', '.join(propios)))
+        salida.append(Problema(_('Algo de tu sesión terminó con error'), ', '.join(propios)))
     return salida
 
 
@@ -66,10 +67,10 @@ def salud_del_disco():
         con_datos = True
         if dato('Drive.Ata', 'SmartFailing') or dato('NVMe.Controller', 'SmartCriticalWarning'):
             salida.append(Problema(
-                f'El disco {dato("Drive", "Model") or ""} avisa que puede fallar',
-                'Copia ya tus archivos importantes a otro lado. Luego revisa o cambia el disco.', grave=True))
+                _('El disco {modelo} avisa que puede fallar').format(modelo=dato("Drive", "Model") or ""),
+                _('Copia ya tus archivos importantes a otro lado. Luego revisa o cambia el disco.'), grave=True))
     if not con_datos:
-        raise NoSePudo('Ningún disco da datos de su salud (es normal en máquinas virtuales y USB).')
+        raise NoSePudo(_('Ningún disco da datos de su salud (es normal en máquinas virtuales y USB).'))
     return salida
 
 
@@ -77,7 +78,7 @@ def reinicio():
     modulos = '/usr/lib/modules'
     otros = os.path.isdir(modulos) and os.listdir(modulos)
     if os.path.exists('/run/reboot-required') or (otros and os.uname().release not in otros):
-        return [Problema('Falta reiniciar', 'Una actualización termina de aplicarse cuando reinicies la PC.')]
+        return [Problema(_('Falta reiniciar'), _('Una actualización termina de aplicarse cuando reinicies la PC.'))]
     return []
 
 
@@ -85,25 +86,26 @@ def paquetes():
     if not os.path.exists('/var/lib/dpkg/status') or not shutil.which('dpkg'):
         return []           # no es Debian
     if correr('dpkg', '--audit').strip():
-        return [Problema('Una instalación se quedó a medias',
-                         'Abre una terminal y corre: sudo dpkg --configure -a', grave=True)]
+        return [Problema(_('Una instalación se quedó a medias'),
+                         _('Abre una terminal y corre: sudo dpkg --configure -a'), grave=True)]
     return []
 
 
 def cierres_repetidos():
     semana = time.time() - 7 * 86400
-    return [Problema(f'{c.programa} se cerró solo {n} veces esta semana',
-                     'Actualiza el sistema. Si sigue, crea un informe y repórtalo.')
+    return [Problema(_('{programa} se cerró solo {n} veces esta semana').format(programa=c.programa, n=n),
+                     _('Actualiza el sistema. Si sigue, crea un informe y repórtalo.'))
             for c in cierres(7) if (n := sum(f > semana for f in c.fechas)) >= 3]
 
 
 def memoria():
     kb = {k: int(v) for k, v in re.findall(r'^(\w+):\s+(\d+)', leer('/proc/meminfo'), re.M)}
     if not kb.get('MemTotal') or 'MemAvailable' not in kb:
-        raise NoSePudo('El sistema no dice cuánta memoria queda.')
+        raise NoSePudo(_('El sistema no dice cuánta memoria queda.'))
     if kb['MemAvailable'] / kb['MemTotal'] < 0.08:
-        return [Problema('Casi no queda memoria libre', f'Quedan {tamano(kb["MemAvailable"] * 1024)}. Cierra '
-                         'programas; en «Qué usa más tu PC» ves cuáles gastan más.')]
+        return [Problema(_('Casi no queda memoria libre'), _('Quedan {tamano}. Cierra '
+                         'programas; en «Qué usa más tu PC» ves cuáles gastan más.').format(
+                             tamano=tamano(kb['MemAvailable'] * 1024)))]
     return []
 
 
@@ -115,8 +117,9 @@ def memoria_agotada():
     muertos += [x.split('/')[-1] for x in re.findall(r'^Killed (/\S+) due to', texto, re.M)]
     if not muertos:
         return []
-    return [Problema(f'La memoria se acabó {veces(len(muertos))} esta semana',
-                     f'El sistema tuvo que cerrar: {", ".join(sorted(set(muertos))[:5])}. Usa menos programas a la vez.')]
+    return [Problema(_('La memoria se acabó {veces} esta semana').format(veces=veces(len(muertos))),
+                     _('El sistema tuvo que cerrar: {programas}. Usa menos programas a la vez.').format(
+                         programas=', '.join(sorted(set(muertos))[:5])))]
 
 
 def apagones():
@@ -131,36 +134,37 @@ def apagones():
     if not golpes:
         return []
     ultimo = time.strftime('%Y-%m-%d', time.localtime(max(golpes)))
-    return [Problema(f'La PC se apagó de golpe {veces(len(golpes))} este mes',
-                     f'La última, el {ultimo}. Pasa si se acaba la batería, se va la luz, o se traba y la apagas con '
-                     'el botón. Puede dañar archivos.')]
+    return [Problema(_('La PC se apagó de golpe {veces} este mes').format(veces=veces(len(golpes))),
+                     _('La última, el {ultimo}. Pasa si se acaba la batería, se va la luz, o se traba y la apagas con '
+                     'el botón. Puede dañar archivos.').format(ultimo=ultimo))]
 
 
 def bateria():
     pila = componentes.bateria()
     if pila and pila[0] < 60:
-        return [Problema('La batería ya está gastada',
-                         f'Conserva {pila[0]} % de lo que duraba nueva. Es normal con los años; se puede cambiar.')]
+        return [Problema(_('La batería ya está gastada'),
+                         _('Conserva {n} % de lo que duraba nueva. Es normal con los años; se puede cambiar.').format(
+                             n=pila[0]))]
     return []
 
 
 def temperatura():
-    return [Problema(f'{t.nombre}: está muy caliente ({t.grados} °C)',
-                     'Destapa las rejillas, quita el polvo y no la uses sobre la cama.', grave=True)
+    return [Problema(_('{nombre}: está muy caliente ({grados} °C)').format(nombre=t.nombre, grados=t.grados),
+                     _('Destapa las rejillas, quita el polvo y no la uses sobre la cama.'), grave=True)
             for t in componentes.temperaturas() if t.limite > 60 and t.grados >= t.limite - 3]
 
 
 def controladores():
-    return [Problema(f'{p.tipo}: {p.nombre} no tiene controlador',
-                     'Esa pieza no va a funcionar. Actualiza el sistema o pide ayuda con un informe.')
+    return [Problema(_('{tipo}: {nombre} no tiene controlador').format(tipo=p.tipo, nombre=p.nombre),
+                     _('Esa pieza no va a funcionar. Actualiza el sistema o pide ayuda con un informe.'))
             for p in componentes.pci() if p.importante and not p.controlador]
 
 
 def hora():
     d = dict(x.split('=', 1) for x in correr('timedatectl', 'show').splitlines() if '=' in x)
     if d.get('NTP') == 'no':
-        return [Problema('La hora no se ajusta sola', 'Con la hora mal, muchas páginas no abren. Activa la hora '
-                         'automática en Configuración.')]
+        return [Problema(_('La hora no se ajusta sola'), _('Con la hora mal, muchas páginas no abren. Activa la hora '
+                         'automática en Configuración.'))]
     return []
 
 
@@ -168,18 +172,18 @@ def conexion():
     """Se lo pregunta a NetworkManager: esta app no se conecta a nada."""
     estado = correr('nmcli', '-t', '-f', 'CONNECTIVITY', 'general').strip()
     if estado == 'unknown':
-        raise NoSePudo('NetworkManager no sabe si hay internet.')
-    aviso = {'none': ('No hay red', 'Conéctate al Wi-Fi o revisa el cable.'),
-             'limited': ('Hay red, pero no internet', 'Reinicia el módem o prueba con otra red.'),
-             'portal': ('La red pide que inicies sesión', 'Abre el navegador y sigue los pasos de esa red.')}
+        raise NoSePudo(_('NetworkManager no sabe si hay internet.'))
+    aviso = {'none': (_('No hay red'), _('Conéctate al Wi-Fi o revisa el cable.')),
+             'limited': (_('Hay red, pero no internet'), _('Reinicia el módem o prueba con otra red.')),
+             'portal': (_('La red pide que inicies sesión'), _('Abre el navegador y sigue los pasos de esa red.'))}
     return [Problema(*aviso[estado])] if estado in aviso else []
 
 
 REVISIONES = {
-    'Espacio en disco': espacio, 'Servicios': servicios, 'Salud del disco': salud_del_disco,
-    'Reinicio pendiente': reinicio, 'Paquetes': paquetes, 'Cierres repetidos': cierres_repetidos,
-    'Memoria': memoria, 'Memoria agotada': memoria_agotada, 'Apagones': apagones, 'Batería': bateria,
-    'Temperatura': temperatura, 'Controladores': controladores, 'Hora': hora, 'Internet': conexion,
+    _('Espacio en disco'): espacio, _('Servicios'): servicios, _('Salud del disco'): salud_del_disco,
+    _('Reinicio pendiente'): reinicio, _('Paquetes'): paquetes, _('Cierres repetidos'): cierres_repetidos,
+    _('Memoria'): memoria, _('Memoria agotada'): memoria_agotada, _('Apagones'): apagones, _('Batería'): bateria,
+    _('Temperatura'): temperatura, _('Controladores'): controladores, _('Hora'): hora, _('Internet'): conexion,
 }
 
 
@@ -194,5 +198,5 @@ def revisar():
         except NoSePudo as e:
             no_revisado.append((nombre, str(e)))
         except Exception as e:      # una revisión rota no debe esconder a las demás
-            no_revisado.append((nombre, f'Error de Diagnóstico: {type(e).__name__}: {e}'))
+            no_revisado.append((nombre, _('Error de Diagnóstico: {error}').format(error=f'{type(e).__name__}: {e}')))
     return sorted(problemas, key=lambda p: not p.grave), no_revisado

@@ -1,0 +1,665 @@
+# Traducción al inglés de Diagnóstico.
+msgid ""
+msgstr ""
+"Project-Id-Version: churros-diagnostico\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "El sistema (núcleo)"
+msgstr "The system (kernel)"
+
+msgid "Red"
+msgstr "Network"
+
+msgid "Gráfica"
+msgstr "Graphics"
+
+msgid "Sonido"
+msgstr "Sound"
+
+msgid "Disco"
+msgstr "Disk"
+
+msgid "Procesador"
+msgstr "Processor"
+
+msgid "Esta PC no enseña sus puertos USB."
+msgstr "This PC does not show its USB ports."
+
+msgid "Sin nombre"
+msgstr "Unnamed"
+
+#, python-brace-format
+msgid "{dias} d {horas} h"
+msgstr "{dias} d {horas} h"
+
+#, python-brace-format
+msgid "{horas} h {minutos} min"
+msgstr "{horas} h {minutos} min"
+
+msgid "No disponible"
+msgstr "Not available"
+
+msgid "Activado"
+msgstr "On"
+
+msgid "Desactivado"
+msgstr "Off"
+
+msgid "Placa"
+msgstr "Motherboard"
+
+msgid "Fecha del BIOS"
+msgstr "BIOS date"
+
+msgid "Arranque seguro"
+msgstr "Secure Boot"
+
+msgid "Tardó en arrancar"
+msgstr "Startup time"
+
+msgid "Encendida desde hace"
+msgstr "Running for"
+
+msgid "Batería"
+msgstr "Battery"
+
+#, python-brace-format
+msgid "Conserva {n} % de su capacidad de fábrica"
+msgstr "Holds {n}% of its original capacity"
+
+#, python-brace-format
+msgid ", {n} cargas"
+msgstr ", {n} charge cycles"
+
+#, python-brace-format
+msgid "Temperatura: {pieza}"
+msgstr "Temperature: {pieza}"
+
+msgid "No se pudo leer"
+msgstr "Could not be read"
+
+#, python-brace-format
+msgid "controlador {nombre}"
+msgstr "driver {nombre}"
+
+msgid "sin controlador propio"
+msgstr "no driver of its own"
+
+msgid "Nada"
+msgstr "Nothing"
+
+msgid "Placa y estado"
+msgstr "Board and status"
+
+msgid "Conectado por USB"
+msgstr "Connected by USB"
+
+msgid "Dentro de la PC"
+msgstr "Inside the PC"
+
+#, python-brace-format
+msgid "Falta el programa {programa}."
+msgstr "The program {programa} is missing."
+
+#, python-brace-format
+msgid "{programa} tardó demasiado."
+msgstr "{programa} took too long."
+
+#, python-brace-format
+msgid "código {n}"
+msgstr "exit code {n}"
+
+msgid ""
+"Tu usuario no puede leer el diario del sistema. Se arregla agregándolo al "
+"grupo systemd-journal."
+msgstr ""
+"Your user cannot read the system journal. To fix it, add your user to the "
+"systemd-journal group."
+
+msgid "Quiso usar memoria que no era suya. Es un error del programa."
+msgstr ""
+"It tried to use memory that was not its own. This is a bug in the program."
+
+msgid "Notó un error grave y se detuvo él mismo."
+msgstr "It noticed a serious error and stopped itself."
+
+msgid ""
+"No pudo leer un archivo o la memoria. Puede ser el programa, el disco lleno "
+"o la RAM."
+msgstr ""
+"It could not read a file or memory. The cause may be the program, a full "
+"disk or the RAM."
+
+msgid ""
+"Usó una instrucción que tu procesador no conoce. Puede ser una versión para "
+"otra PC."
+msgstr ""
+"It used an instruction your processor does not know. It may be a version "
+"made for another PC."
+
+msgid ""
+"Hizo una cuenta imposible, como dividir entre cero. Es un error del programa."
+msgstr ""
+"It attempted an impossible calculation, such as dividing by zero. This is a "
+"bug in the program."
+
+msgid "Intentó algo que el sistema le tiene prohibido."
+msgstr "It tried something the system does not allow it to do."
+
+msgid "Quiso escribir un archivo más grande de lo permitido."
+msgstr "It tried to write a file larger than allowed."
+
+msgid "Alguien o algo le pidió cerrarse y guardar un registro."
+msgstr "Someone or something asked it to close and save a record."
+
+msgid "No reconozco la causa de este cierre."
+msgstr "I do not recognize the cause of this crash."
+
+#, python-brace-format
+msgid "una vez"
+msgid_plural "{n} veces"
+msgstr[0] "once"
+msgstr[1] "{n} times"
+
+msgid "desconocido"
+msgstr "unknown"
+
+msgid "sin escritorio"
+msgstr "no desktop"
+
+msgid "Sistema"
+msgstr "System"
+
+msgid "Versión"
+msgstr "Version"
+
+msgid "desconocida"
+msgstr "unknown"
+
+msgid "Edición"
+msgstr "Edition"
+
+msgid "Arquitectura"
+msgstr "Architecture"
+
+msgid "Núcleo"
+msgstr "Kernel"
+
+msgid "Escritorio"
+msgstr "Desktop"
+
+msgid "sin sesión gráfica"
+msgstr "no graphical session"
+
+msgid "Equipo"
+msgstr "Computer"
+
+msgid "Memoria"
+msgstr "Memory"
+
+msgid "Disco del sistema"
+msgstr "System disk"
+
+#, python-brace-format
+msgid "{libre} libres de {total}"
+msgstr "{libre} free of {total}"
+
+msgid "Tu PC"
+msgstr "Your PC"
+
+msgid "Modelo, procesador, gráfica, memoria y disco"
+msgstr "Model, processor, graphics, memory and disk"
+
+msgid "Servicios que fallaron"
+msgstr "Services that failed"
+
+msgid "Con sus últimos mensajes"
+msgstr "With their latest messages"
+
+msgid "Programas que se cerraron solos"
+msgstr "Programs that crashed"
+
+msgid "En los últimos 30 días"
+msgstr "In the last 30 days"
+
+msgid "Componentes"
+msgstr "Hardware"
+
+msgid "BIOS, batería, temperaturas, USB y piezas con su controlador"
+msgstr "BIOS, battery, temperatures, USB and devices with their drivers"
+
+msgid "Errores del sistema"
+msgstr "System errors"
+
+msgid "Puede mencionar archivos, programas o páginas que usas"
+msgstr "It may mention files, programs or pages you use"
+
+#, python-brace-format
+msgid "{veces}, la última el {fecha}"
+msgstr "{veces}, last on {fecha}"
+
+msgid "(vacío, o tu usuario no puede leerlo)"
+msgstr "(empty, or your user cannot read it)"
+
+msgid "sin paquete"
+msgstr "no package"
+
+msgid "señal desconocida"
+msgstr "unknown signal"
+
+msgid "- systemd-coredump no está instalado: los cierres no se registran."
+msgstr "- systemd-coredump is not installed: crashes are not recorded."
+
+msgid "Ninguno."
+msgstr "None."
+
+#, python-brace-format
+msgid "No se pudo leer. {e}"
+msgstr "Could not be read. {e}"
+
+#, python-brace-format
+msgid "Hecho con Diagnóstico {version}"
+msgstr "Made with Diagnostics {version}"
+
+msgid "Sin opciones abre la ventana."
+msgstr "Without options it opens the window."
+
+msgid "qué anda mal"
+msgstr "what is wrong"
+
+msgid "programas que se cerraron solos"
+msgstr "programs that crashed"
+
+msgid "qué programas usan más memoria y procesador"
+msgstr "which programs use the most memory and processor"
+
+msgid "BIOS, batería, temperaturas, USB y piezas"
+msgstr "BIOS, battery, temperatures, USB and devices"
+
+msgid "escribe el informe para pedir ayuda, sin mandarlo"
+msgstr "writes the report to ask for help, without sending it"
+
+msgid "agrega BIOS, batería, USB y piezas"
+msgstr "adds BIOS, battery, USB and devices"
+
+msgid "agrega los errores del sistema"
+msgstr "adds the system errors"
+
+msgid "Léelo antes de compartirlo: puede quedar algo personal."
+msgstr "Read it before you share it: something personal may remain."
+
+msgid "Los cierres no se registran: falta instalar systemd-coredump."
+msgstr ""
+"Crashes are not being recorded: systemd-coredump needs to be installed."
+
+msgid "GRAVE"
+msgstr "SERIOUS"
+
+msgid "aviso"
+msgstr "warning"
+
+#, python-brace-format
+msgid "No se pudo revisar: {nombre}. {motivo}"
+msgstr "Could not check: {nombre}. {motivo}"
+
+msgid "No encontré problemas"
+msgstr "I found no problems"
+
+msgid "En lo que pude revisar."
+msgstr "Among the things I could check."
+
+#, python-brace-format
+msgid "Casi no queda espacio en {ruta}"
+msgstr "Almost no space left in {ruta}"
+
+msgid ""
+"Quita núcleos viejos antes de actualizar, o la actualización puede fallar."
+msgstr "Remove old kernels before you update, or the update may fail."
+
+msgid "El disco está casi lleno"
+msgstr "The disk is almost full"
+
+#, python-brace-format
+msgid "Quedan {tamano} en {ruta}. Vacía la papelera y borra lo que no uses."
+msgstr ""
+"{tamano} left in {ruta}. Empty the trash and delete what you do not use."
+
+#, python-brace-format
+msgid "Falló el servicio {servicio}"
+msgstr "The service {servicio} failed"
+
+#, python-brace-format
+msgid "{servicio}. En la app Servicios puedes ver por qué."
+msgstr "{servicio}. The Services app can show you why."
+
+msgid "Algo de tu sesión terminó con error"
+msgstr "Something in your session ended with an error"
+
+#, python-brace-format
+msgid "El disco {modelo} avisa que puede fallar"
+msgstr "The disk {modelo} warns that it may fail"
+
+msgid ""
+"Copia ya tus archivos importantes a otro lado. Luego revisa o cambia el "
+"disco."
+msgstr ""
+"Copy your important files somewhere else now. Then check or replace the disk."
+
+msgid ""
+"Ningún disco da datos de su salud (es normal en máquinas virtuales y USB)."
+msgstr ""
+"No disk reports its health (this is normal in virtual machines and USB "
+"drives)."
+
+msgid "Falta reiniciar"
+msgstr "A restart is needed"
+
+msgid "Una actualización termina de aplicarse cuando reinicies la PC."
+msgstr "An update will finish when you restart the PC."
+
+msgid "Una instalación se quedó a medias"
+msgstr "An installation was left unfinished"
+
+msgid "Abre una terminal y corre: sudo dpkg --configure -a"
+msgstr "Open a terminal and run: sudo dpkg --configure -a"
+
+#, python-brace-format
+msgid "{programa} se cerró solo {n} veces esta semana"
+msgstr "{programa} crashed {n} times this week"
+
+msgid "Actualiza el sistema. Si sigue, crea un informe y repórtalo."
+msgstr ""
+"Update the system. If it keeps happening, create a report and submit it."
+
+msgid "El sistema no dice cuánta memoria queda."
+msgstr "The system does not say how much memory is left."
+
+msgid "Casi no queda memoria libre"
+msgstr "Almost no free memory left"
+
+#, python-brace-format
+msgid ""
+"Quedan {tamano}. Cierra programas; en «Qué usa más tu PC» ves cuáles gastan "
+"más."
+msgstr ""
+"{tamano} left. Close some programs; “What uses your PC most” shows which "
+"ones use the most."
+
+#, python-brace-format
+msgid "La memoria se acabó {veces} esta semana"
+msgstr "Memory ran out {veces} this week"
+
+#, python-brace-format
+msgid "El sistema tuvo que cerrar: {programas}. Usa menos programas a la vez."
+msgstr ""
+"The system had to close: {programas}. Use fewer programs at the same time."
+
+#, python-brace-format
+msgid "La PC se apagó de golpe {veces} este mes"
+msgstr "The PC shut down abruptly {veces} this month"
+
+#, python-brace-format
+msgid ""
+"La última, el {ultimo}. Pasa si se acaba la batería, se va la luz, o se "
+"traba y la apagas con el botón. Puede dañar archivos."
+msgstr ""
+"Last time: {ultimo}. It happens when the battery runs out, the power goes "
+"out, or the PC freezes and you turn it off with the button. It can damage "
+"files."
+
+msgid "La batería ya está gastada"
+msgstr "The battery is worn out"
+
+#, python-brace-format
+msgid ""
+"Conserva {n} % de lo que duraba nueva. Es normal con los años; se puede "
+"cambiar."
+msgstr ""
+"It holds {n}% of what it did when new. This is normal with age; it can be "
+"replaced."
+
+#, python-brace-format
+msgid "{nombre}: está muy caliente ({grados} °C)"
+msgstr "{nombre}: it is very hot ({grados} °C)"
+
+msgid "Destapa las rejillas, quita el polvo y no la uses sobre la cama."
+msgstr "Uncover the vents, clean out the dust and do not use it on the bed."
+
+#, python-brace-format
+msgid "{tipo}: {nombre} no tiene controlador"
+msgstr "{tipo}: {nombre} has no driver"
+
+msgid ""
+"Esa pieza no va a funcionar. Actualiza el sistema o pide ayuda con un "
+"informe."
+msgstr ""
+"That device will not work. Update the system or ask for help with a report."
+
+msgid "La hora no se ajusta sola"
+msgstr "The clock does not set itself"
+
+msgid ""
+"Con la hora mal, muchas páginas no abren. Activa la hora automática en "
+"Configuración."
+msgstr ""
+"If the time is wrong, many websites will not open. Turn on automatic time in "
+"Settings."
+
+msgid "NetworkManager no sabe si hay internet."
+msgstr "NetworkManager does not know whether there is internet."
+
+msgid "No hay red"
+msgstr "There is no network"
+
+msgid "Conéctate al Wi-Fi o revisa el cable."
+msgstr "Connect to Wi-Fi or check the cable."
+
+msgid "Hay red, pero no internet"
+msgstr "There is a network, but no internet"
+
+msgid "Reinicia el módem o prueba con otra red."
+msgstr "Restart the router or try another network."
+
+msgid "La red pide que inicies sesión"
+msgstr "The network wants you to sign in"
+
+msgid "Abre el navegador y sigue los pasos de esa red."
+msgstr "Open the browser and follow the steps for that network."
+
+msgid "Espacio en disco"
+msgstr "Disk space"
+
+msgid "Servicios"
+msgstr "Services"
+
+msgid "Salud del disco"
+msgstr "Disk health"
+
+msgid "Reinicio pendiente"
+msgstr "Pending restart"
+
+msgid "Paquetes"
+msgstr "Packages"
+
+msgid "Cierres repetidos"
+msgstr "Repeated crashes"
+
+msgid "Memoria agotada"
+msgstr "Out of memory"
+
+msgid "Apagones"
+msgstr "Abrupt shutdowns"
+
+msgid "Temperatura"
+msgstr "Temperature"
+
+msgid "Controladores"
+msgstr "Drivers"
+
+msgid "Hora"
+msgstr "Clock"
+
+msgid "Internet"
+msgstr "Internet"
+
+#, python-brace-format
+msgid "Error de Diagnóstico: {error}"
+msgstr "Diagnostics error: {error}"
+
+msgid "[clave]"
+msgstr "[key]"
+
+msgid "[usuario]"
+msgstr "[user]"
+
+msgid "[correo]"
+msgstr "[email]"
+
+msgid "[red]"
+msgstr "[network]"
+
+msgid "Diagnóstico"
+msgstr "Diagnostics"
+
+msgid "Revisar otra vez"
+msgstr "Check again"
+
+msgid "Crear informe"
+msgstr "Create report"
+
+msgid "Revisando tu PC…"
+msgstr "Checking your PC…"
+
+msgid "No se pudo revisar"
+msgstr "Could not check"
+
+msgid "Necesita atención"
+msgstr "Needs attention"
+
+#, python-brace-format
+msgid "No se pudo revisar todo ({n})"
+msgstr "Some things could not be checked ({n})"
+
+msgid "Tu PC no está guardando los cierres"
+msgstr "Your PC is not recording crashes"
+
+msgid "Para guardar los siguientes, instala el paquete systemd-coredump."
+msgstr "To record the next ones, install the systemd-coredump package."
+
+msgid "Ninguno"
+msgstr "None"
+
+msgid "Mira más"
+msgstr "See more"
+
+msgid "Qué usa más tu PC"
+msgstr "What uses your PC most"
+
+msgid "Los programas que gastan más memoria y procesador"
+msgstr "The programs that use the most memory and processor"
+
+msgid "Leyendo…"
+msgstr "Reading…"
+
+#
+msgid "100 % es el procesador completo"
+msgstr "100% is the whole processor"
+
+#, python-brace-format
+msgid "{n:.0f} %"
+msgstr "{n:.0f}%"
+
+msgid "Está tranquilo"
+msgstr "All quiet"
+
+msgid "Medir otra vez"
+msgstr "Measure again"
+
+msgid "Qué pasó"
+msgstr "What happened"
+
+msgid "Actualiza el sistema y vuelve a probar. Si sigue, repórtalo."
+msgstr "Update the system and try again. If it keeps happening, report it."
+
+#, python-brace-format
+msgid "y {veces} más"
+msgstr "and {veces} before that"
+
+#, python-brace-format
+msgid "Se cerró {veces}"
+msgstr "It crashed {veces}"
+
+msgid "Detalles técnicos"
+msgstr "Technical details"
+
+msgid "Archivo"
+msgstr "File"
+
+msgid "Paquete"
+msgstr "Package"
+
+msgid "Buscando…"
+msgstr "Searching…"
+
+msgid "No viene de un paquete del sistema"
+msgstr "It does not come from a system package"
+
+msgid "¿Qué quieres incluir?"
+msgstr "What do you want to include?"
+
+msgid ""
+"Tapa tu usuario, claves, IP y correos. No se manda a ningún lado: primero lo "
+"lees y tú decides."
+msgstr ""
+"Hides your user name, keys, IP addresses and emails. It is not sent "
+"anywhere: you read it first and you decide."
+
+msgid "Ver informe"
+msgstr "See report"
+
+msgid "Escribiendo el informe…"
+msgstr "Writing the report…"
+
+msgid "Tu informe"
+msgstr "Your report"
+
+msgid "No se pudo crear"
+msgstr "Could not be created"
+
+msgid "Texto del informe"
+msgstr "Report text"
+
+msgid "Guardar…"
+msgstr "Save…"
+
+msgid "Copiar"
+msgstr "Copy"
+
+msgid "Abrir página de reportes"
+msgstr "Open the bug report page"
+
+msgid "Léelo y borra lo que no quieras compartir"
+msgstr "Read it and delete anything you do not want to share"
+
+msgid "Informe copiado."
+msgstr "Report copied."
+
+#, python-brace-format
+msgid "No se pudo guardar: {message}"
+msgstr "Could not save: {message}"
+
+msgid "informe-churros.md"
+msgstr "churros-report.md"
+
+#, python-brace-format
+msgid "Guardado en {ruta}"
+msgstr "Saved to {ruta}"
+
+#, python-brace-format
+msgid "No se pudo abrir el navegador: {message}"
+msgstr "Could not open the browser: {message}"

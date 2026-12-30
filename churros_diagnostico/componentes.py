@@ -5,11 +5,13 @@ import re
 from collections import namedtuple
 
 from .datos import NoSePudo, correr, leer
+from .idioma import _
 
 # Lo que de verdad se nota si no tiene controlador. El resto del PCI (puentes, sensores…) suele ir sin uno.
-CLASES = {'02': 'Red', '03': 'Gráfica', '0401': 'Sonido', '0403': 'Sonido', '01': 'Disco'}
-SENSORES = {'coretemp': 'Procesador', 'k10temp': 'Procesador', 'zenpower': 'Procesador', 'cpu_thermal': 'Procesador',
-            'amdgpu': 'Gráfica', 'nouveau': 'Gráfica', 'nvme': 'Disco', 'drivetemp': 'Disco'}
+CLASES = {'02': _('Red'), '03': _('Gráfica'), '0401': _('Sonido'), '0403': _('Sonido'), '01': _('Disco')}
+SENSORES = {'coretemp': _('Procesador'), 'k10temp': _('Procesador'), 'zenpower': _('Procesador'),
+            'cpu_thermal': _('Procesador'), 'amdgpu': _('Gráfica'), 'nouveau': _('Gráfica'),
+            'nvme': _('Disco'), 'drivetemp': _('Disco')}
 
 Pieza = namedtuple('Pieza', 'nombre tipo controlador ids importante')
 Temperatura = namedtuple('Temperatura', 'nombre grados limite')     # limite: 0 si el sensor no lo dice
@@ -46,13 +48,13 @@ def _nombres_usb():
 def usb():
     raiz = '/sys/bus/usb/devices'
     if not os.path.isdir(raiz):
-        raise NoSePudo('Esta PC no enseña sus puertos USB.')
+        raise NoSePudo(_('Esta PC no enseña sus puertos USB.'))
     piezas, nombres = [], _nombres_usb()
     for d in sorted(glob.glob(f'{raiz}/*')):
         ids = f'{leer(f"{d}/idVendor")}:{leer(f"{d}/idProduct")}'
         if ids == ':' or leer(f'{d}/bDeviceClass') == '09':
             continue        # es una parte de otro aparato, o un concentrador
-        nombre = f'{leer(f"{d}/manufacturer")} {leer(f"{d}/product")}'.strip() or nombres.get(ids) or 'Sin nombre'
+        nombre = f'{leer(f"{d}/manufacturer")} {leer(f"{d}/product")}'.strip() or nombres.get(ids) or _('Sin nombre')
         usados = {os.path.basename(os.path.realpath(x)) for x in glob.glob(f'{d}:*/driver')}
         piezas.append(Pieza(nombre, 'USB', ', '.join(sorted(usados)), ids, False))
     return piezas
@@ -87,7 +89,8 @@ def temperaturas():
 def _duracion(segundos):
     minutos = int(segundos) // 60
     dias, horas, minutos = minutos // 1440, minutos // 60 % 24, minutos % 60
-    return f'{dias} d {horas} h' if dias else f'{horas} h {minutos} min'
+    texto = _('{dias} d {horas} h') if dias else _('{horas} h {minutos} min')
+    return texto.format(dias=dias, horas=horas, minutos=minutos)
 
 
 def _arranque():
@@ -97,11 +100,11 @@ def _arranque():
 
 def _arranque_seguro():
     if not os.path.isdir('/sys/firmware/efi'):
-        return 'No disponible'
+        return _('No disponible')
     for f in glob.glob('/sys/firmware/efi/efivars/SecureBoot-*'):
         try:
             with open(f, 'rb') as x:
-                return 'Activado' if x.read()[-1:] == b'\1' else 'Desactivado'
+                return _('Activado') if x.read()[-1:] == b'\1' else _('Desactivado')
         except OSError:
             break
     return ''
@@ -114,30 +117,31 @@ def placa():
     except NoSePudo:        # todavía no termina de arrancar, o no hay systemd
         arranque = ''
     fecha = re.sub(r'(\d\d)/(\d\d)/(\d{4})', r'\3-\1-\2', leer(dmi + 'bios_date'))     # viene como mes/día/año
-    filas = [('Placa', f'{leer(dmi + "board_vendor")} {leer(dmi + "board_name")}'.strip()),
+    filas = [(_('Placa'), f'{leer(dmi + "board_vendor")} {leer(dmi + "board_name")}'.strip()),
              ('BIOS', f'{leer(dmi + "bios_vendor")} {leer(dmi + "bios_version")}'.strip()),
-             ('Fecha del BIOS', fecha), ('Arranque seguro', _arranque_seguro()),
-             ('Tardó en arrancar', arranque),
-             ('Encendida desde hace', _duracion(float(leer('/proc/uptime').split()[0])))]
+             (_('Fecha del BIOS'), fecha), (_('Arranque seguro'), _arranque_seguro()),
+             (_('Tardó en arrancar'), arranque),
+             (_('Encendida desde hace'), _duracion(float(leer('/proc/uptime').split()[0])))]
     if pila := bateria():
-        filas.append(('Batería', f'Conserva {pila[0]} % de su capacidad de fábrica'
-                      + (f', {pila[1]} cargas' if pila[1] not in ('', '0') else '')))
-    filas += [(f'Temperatura: {t.nombre.lower()}', f'{t.grados} °C') for t in temperaturas()]
-    return [(k, v or 'No se pudo leer') for k, v in filas]
+        filas.append((_('Batería'), _('Conserva {n} % de su capacidad de fábrica').format(n=pila[0])
+                      + (_(', {n} cargas').format(n=pila[1]) if pila[1] not in ('', '0') else '')))
+    filas += [(_('Temperatura: {pieza}').format(pieza=t.nombre.lower()), f'{t.grados} °C') for t in temperaturas()]
+    return [(k, v or _('No se pudo leer')) for k, v in filas]
 
 
 def _filas(piezas):
-    return [(p.nombre, ' · '.join([p.tipo, f'controlador {p.controlador}' if p.controlador else 'sin controlador propio',
-                                   p.ids])) for p in piezas] or [('Nada', '')]
+    def con(p):
+        return _('controlador {nombre}').format(nombre=p.controlador) if p.controlador else _('sin controlador propio')
+    return [(p.nombre, f'{p.tipo} · {con(p)} · {p.ids}') for p in piezas] or [(_('Nada'), '')]
 
 
 def todo():
     """[(título, filas)]. Lo que no se pudo leer lo dice en su propia fila."""
     salida = []
-    for titulo, f in (('Placa y estado', placa), ('Conectado por USB', lambda: _filas(usb())),
-                      ('Dentro de la PC', lambda: _filas(pci()))):
+    for titulo, f in ((_('Placa y estado'), placa), (_('Conectado por USB'), lambda: _filas(usb())),
+                      (_('Dentro de la PC'), lambda: _filas(pci()))):
         try:
             salida.append((titulo, f()))
         except NoSePudo as e:
-            salida.append((titulo, [('No se pudo leer', str(e))]))
+            salida.append((titulo, [(_('No se pudo leer'), str(e))]))
     return salida

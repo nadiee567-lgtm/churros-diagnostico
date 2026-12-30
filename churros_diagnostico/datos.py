@@ -9,6 +9,8 @@ import subprocess
 from collections import namedtuple
 from pathlib import Path
 
+from .idioma import _, ngettext
+
 # Identificador que systemd-coredump pone en el diario (SD_MESSAGE_COREDUMP).
 ID_CIERRE = 'fc2e22bc6ee647b6b90729ab34a250b1'
 
@@ -22,14 +24,14 @@ def correr(*orden, espera=10):
         r = subprocess.run(orden, capture_output=True, text=True, errors='replace', timeout=espera,
                            stdin=subprocess.DEVNULL, env={**os.environ, 'LC_ALL': 'C.UTF-8'})
     except FileNotFoundError:
-        raise NoSePudo(f'Falta el programa {orden[0]}.') from None
+        raise NoSePudo(_('Falta el programa {programa}.').format(programa=orden[0])) from None
     except subprocess.TimeoutExpired:
-        raise NoSePudo(f'{orden[0]} tardó demasiado.') from None
+        raise NoSePudo(_('{programa} tardó demasiado.').format(programa=orden[0])) from None
     except OSError as e:
         raise NoSePudo(f'{orden[0]}: {e.strerror}') from None
     if r.returncode:
         lineas = r.stderr.strip().splitlines()
-        raise NoSePudo(f'{orden[0]}: {lineas[-1] if lineas else f"código {r.returncode}"}')
+        raise NoSePudo(f'{orden[0]}: {lineas[-1] if lineas else _("código {n}").format(n=r.returncode)}')
     return r.stdout
 
 
@@ -43,8 +45,8 @@ def leer(ruta):
 def pedir_diario():
     """Sin permiso, journalctl no da error: enseña un diario vacío, y eso parecería que todo está bien."""
     if not correr('journalctl', '-q', '-n', '1', '--no-pager', '-o', 'cat', '_PID=1').strip():
-        raise NoSePudo('Tu usuario no puede leer el diario del sistema. Se arregla agregándolo al grupo '
-                       'systemd-journal.')
+        raise NoSePudo(_('Tu usuario no puede leer el diario del sistema. Se arregla agregándolo al grupo '
+                       'systemd-journal.'))
 
 
 def tamano(b):
@@ -55,15 +57,15 @@ def tamano(b):
 
 # ── Programas que se cerraron ────────────────────────────────────────────
 SENALES = {
-    'SIGSEGV': 'Quiso usar memoria que no era suya. Es un error del programa.',
-    'SIGABRT': 'Notó un error grave y se detuvo él mismo.',
-    'SIGBUS': 'No pudo leer un archivo o la memoria. Puede ser el programa, el disco lleno o la RAM.',
-    'SIGILL': 'Usó una instrucción que tu procesador no conoce. Puede ser una versión para otra PC.',
-    'SIGFPE': 'Hizo una cuenta imposible, como dividir entre cero. Es un error del programa.',
-    'SIGTRAP': 'Notó un error grave y se detuvo él mismo.',
-    'SIGSYS': 'Intentó algo que el sistema le tiene prohibido.',
-    'SIGXFSZ': 'Quiso escribir un archivo más grande de lo permitido.',
-    'SIGQUIT': 'Alguien o algo le pidió cerrarse y guardar un registro.',
+    'SIGSEGV': _('Quiso usar memoria que no era suya. Es un error del programa.'),
+    'SIGABRT': _('Notó un error grave y se detuvo él mismo.'),
+    'SIGBUS': _('No pudo leer un archivo o la memoria. Puede ser el programa, el disco lleno o la RAM.'),
+    'SIGILL': _('Usó una instrucción que tu procesador no conoce. Puede ser una versión para otra PC.'),
+    'SIGFPE': _('Hizo una cuenta imposible, como dividir entre cero. Es un error del programa.'),
+    'SIGTRAP': _('Notó un error grave y se detuvo él mismo.'),
+    'SIGSYS': _('Intentó algo que el sistema le tiene prohibido.'),
+    'SIGXFSZ': _('Quiso escribir un archivo más grande de lo permitido.'),
+    'SIGQUIT': _('Alguien o algo le pidió cerrarse y guardar un registro.'),
 }
 
 # Aquí el archivo no dice qué se cerró: «python3.13» puede ser cualquier app.
@@ -73,11 +75,11 @@ Cierre = namedtuple('Cierre', 'programa ruta senal fechas mensaje')     # fechas
 
 
 def causa(cierre):
-    return SENALES.get(cierre.senal, 'No reconozco la causa de este cierre.')
+    return SENALES.get(cierre.senal, _('No reconozco la causa de este cierre.'))
 
 
 def veces(n):
-    return 'una vez' if n == 1 else f'{n} veces'
+    return ngettext('una vez', '{n} veces', n).format(n=n)
 
 
 def se_registran_cierres():
@@ -101,7 +103,7 @@ def agrupar(lineas):
         nombre, comando = os.path.basename(ruta), _texto(d.get('COREDUMP_COMM'))
         if comando and (not nombre or INTERPRETES.match(nombre)):
             nombre = comando
-        nombre = nombre or 'desconocido'
+        nombre = nombre or _('desconocido')
         fecha = int(_texto(d.get('COREDUMP_TIMESTAMP')) or d['__REALTIME_TIMESTAMP']) / 1e6
         grupos.setdefault((ruta, nombre), Cierre(
             nombre, ruta, _texto(d.get('COREDUMP_SIGNAL_NAME')), [], _texto(d.get('MESSAGE')))).fechas.append(fecha)
@@ -149,10 +151,11 @@ def sistema():
     # ChurrOS 2.0 lleva el os-release de Debian; lo que lo distingue es /etc/churros-version.
     base = so.get('PRETTY_NAME', 'Linux')
     nombre = f'ChurrOS ({base})' if os.path.exists('/etc/churros-version') else base
-    escritorio = os.environ.get('XDG_CURRENT_DESKTOP') or 'sin escritorio'
-    return [('Sistema', nombre), ('Versión', version or 'desconocida'), ('Edición', edicion or 'desconocida'),
-            ('Arquitectura', platform.machine()), ('Núcleo', platform.release()),
-            ('Escritorio', f'{escritorio} ({os.environ.get("XDG_SESSION_TYPE") or "sin sesión gráfica"})')]
+    escritorio = os.environ.get('XDG_CURRENT_DESKTOP') or _('sin escritorio')
+    return [(_('Sistema'), nombre), (_('Versión'), version or _('desconocida')),
+            (_('Edición'), edicion or _('desconocida')),
+            (_('Arquitectura'), platform.machine()), (_('Núcleo'), platform.release()),
+            (_('Escritorio'), f'{escritorio} ({os.environ.get("XDG_SESSION_TYPE") or _("sin sesión gráfica")})')]
 
 
 def _procesador():
@@ -180,7 +183,8 @@ def equipo():
     ram = next((int(x.split()[1]) * 1024 for x in leer('/proc/meminfo').splitlines()
                 if x.startswith('MemTotal')), 0)
     disco = shutil.disk_usage('/')
-    filas = [('Equipo', modelo or leer('/proc/device-tree/model')), ('Procesador', _procesador()),
-             ('Gráfica', _graficas()), ('Memoria', tamano(ram) if ram else ''),
-             ('Disco del sistema', f'{tamano(disco.free)} libres de {tamano(disco.total)}')]
-    return [(k, v or 'No se pudo leer') for k, v in filas]
+    filas = [(_('Equipo'), modelo or leer('/proc/device-tree/model')), (_('Procesador'), _procesador()),
+             (_('Gráfica'), _graficas()), (_('Memoria'), tamano(ram) if ram else ''),
+             (_('Disco del sistema'), _('{libre} libres de {total}').format(
+                 libre=tamano(disco.free), total=tamano(disco.total)))]
+    return [(k, v or _('No se pudo leer')) for k, v in filas]
