@@ -111,10 +111,26 @@ class Ventana(unittest.TestCase):
         self.assertTrue(any('y 2 veces más' in t for t in self.textos()))
         self.assertTrue(hasta(lambda: 'Buscando…' not in self.textos()))
 
+    def test_actividad_y_componentes(self):
+        self.abrir()
+        self.fila('Qué usa más tu PC').emit('activated')
+        self.assertTrue(hasta(lambda: 'Medir otra vez' in self.textos()))
+        self.foto('actividad')
+        self.fila('Medir otra vez').emit('activated')
+        self.assertNotIn('Medir otra vez', self.textos())
+        self.assertTrue(hasta(lambda: 'Medir otra vez' in self.textos()))
+        self.w.nav.pop()
+        self.assertTrue(hasta(lambda: 'Componentes' in self.textos()))
+        self.fila('Componentes').emit('activated')
+        self.assertTrue(hasta(lambda: 'BIOS' in self.textos()))
+        self.foto('componentes')
+        ancho = self.w.nav.get_visible_page().measure(Gtk.Orientation.HORIZONTAL, -1).minimum
+        self.assertLessEqual(ancho, 360)
+
     def test_informe_se_elige_se_edita_y_se_guarda(self):
         self.abrir()
         self.w.abrir_informe()
-        self.assertFalse(self.w.partes['diario'].get_active())
+        self.assertFalse(self.w.partes['diario'].get_active() or self.w.partes['componentes'].get_active())
         self.foto('elegir')
         self.w.partes['cierres'].set_active(False)
         self.fila('Ver informe').emit('activated')

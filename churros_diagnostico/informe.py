@@ -1,7 +1,7 @@
 """Arma el informe para pedir ayuda. No lo manda a ningún lado: solo devuelve el texto."""
 import time
 
-from . import VERSION, datos
+from . import VERSION, componentes, datos
 from .datos import NoSePudo, correr
 from .tapar import tapar
 
@@ -10,6 +10,7 @@ PARTES = {
     'equipo': ('Tu PC', 'Modelo, procesador, gráfica, memoria y disco', True),
     'servicios': ('Servicios que fallaron', 'Con sus últimos mensajes', True),
     'cierres': ('Programas que se cerraron solos', 'En los últimos 30 días', True),
+    'componentes': ('Componentes', 'BIOS, batería, temperaturas, USB y piezas con su controlador', False),
     'diario': ('Errores del sistema', 'Puede mencionar archivos, programas o páginas que usas', False),
 }
 
@@ -21,7 +22,7 @@ def fecha(t):
 def _bloque(texto):
     # GitHub no acepta más de 65 536 caracteres, y una sola línea del diario puede traer miles.
     lineas = [x if len(x) <= 300 else x[:300] + '…' for x in texto.strip().replace('```', "'''").splitlines()]
-    return ['```', *(lineas or ['(vacío)']), '```']
+    return ['```', *(lineas or ['(vacío, o tu usuario no puede leerlo)']), '```']
 
 
 def _servicios():
@@ -54,14 +55,20 @@ def _cierres():
     return lineas
 
 
+def _componentes():
+    return [x for titulo, filas in componentes.todo()
+            for x in (f'### {titulo}', *(f'- {k}: {v}' if v else f'- {k}' for k, v in filas))]
+
+
 def _diario():
+    datos.pedir_diario()
     return _bloque(correr('journalctl', '-q', '-b', '-p', 'err', '-n', '80', '--no-pager', '--no-hostname',
                           '-o', 'short-monotonic'))
 
 
 def crear(partes):
     armar = {'equipo': lambda: [f'- {k}: {v}' for k, v in datos.equipo()],
-             'servicios': _servicios, 'cierres': _cierres, 'diario': _diario}
+             'servicios': _servicios, 'cierres': _cierres, 'componentes': _componentes, 'diario': _diario}
     lineas = ['## Sistema', *(f'- {k}: {v}' for k, v in datos.sistema())]
     for parte in PARTES:
         if parte not in partes:

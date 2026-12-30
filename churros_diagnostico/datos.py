@@ -40,7 +40,16 @@ def leer(ruta):
         return ''
 
 
+def pedir_diario():
+    """Sin permiso, journalctl no da error: enseña un diario vacío, y eso parecería que todo está bien."""
+    if not correr('journalctl', '-q', '-n', '1', '--no-pager', '-o', 'cat', '_PID=1').strip():
+        raise NoSePudo('Tu usuario no puede leer el diario del sistema. Se arregla agregándolo al grupo '
+                       'systemd-journal.')
+
+
 def tamano(b):
+    if b < 1e9:
+        return f'{b / 1e6:.0f} MB'
     return f'{b / 1e9:.1f} GB' if b < 1e12 else f'{b / 1e12:.1f} TB'
 
 

@@ -9,7 +9,7 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from . import APP_ID, datos, informe, problemas  # noqa: E402
+from . import APP_ID, actividad, componentes, datos, informe, problemas  # noqa: E402
 
 CSS = ':root { --accent-bg-color: #EA580C; }'
 
@@ -42,6 +42,15 @@ def pagina(titulo, contenido):
     vista = Adw.ToolbarView(content=contenido)
     vista.add_top_bar(Adw.HeaderBar())
     return Adw.NavigationPage(title=titulo, child=vista)
+
+
+def con_flecha(titulo, sub, f):
+    r = fila(titulo, sub)
+    r.set_subtitle_selectable(False)
+    r.set_activatable(True)
+    r.add_suffix(Gtk.Image(icon_name='go-next-symbolic', accessible_role=Gtk.AccessibleRole.PRESENTATION))
+    r.connect('activated', lambda _r: f())
+    return r
 
 
 def cargando(texto):
@@ -117,12 +126,15 @@ class Ventana(Adw.ApplicationWindow):
             elif not cierres:
                 g.add(fila('Ninguno'))
             for c in cierres:
-                f = fila(c.programa, f'{datos.veces(len(c.fechas))}, la última el {informe.fecha(c.fechas[0])}')
-                f.set_subtitle_selectable(False)
-                f.set_activatable(True)
-                f.add_suffix(Gtk.Image(icon_name='go-next-symbolic'))
-                f.connect('activated', lambda _f, c=c: self.abrir_cierre(c))
-                g.add(f)
+                g.add(con_flecha(
+                    c.programa, f'{datos.veces(len(c.fechas))}, la última el {informe.fecha(c.fechas[0])}',
+                    lambda c=c: self.abrir_cierre(c)))
+        p.add(g)
+
+        g = Adw.PreferencesGroup(title='Mira más')
+        g.add(con_flecha('Qué usa más tu PC', 'Los programas que gastan más memoria y procesador',
+                         self.abrir_actividad))
+        g.add(con_flecha('Componentes', 'BIOS, batería, temperaturas, USB y piezas', self.abrir_componentes))
         p.add(g)
 
         g = Adw.PreferencesGroup(title='Tu PC')
@@ -132,6 +144,52 @@ class Ventana(Adw.ApplicationWindow):
             g.add(f)
         p.add(g)
         self.hueco.set_child(p)
+
+    # ── Páginas que tardan en leerse ─────────────────────────────────────
+    def _abrir_leyendo(self, titulo, leer, pintar):
+        hueco = Adw.Bin()
+        self.nav.push(pagina(titulo, hueco))
+
+        def otra_vez():
+            hueco.set_child(cargando('Leyendo…'))
+            en_hilo(leer, listo)
+
+        def listo(valor, error):
+            hueco.set_child(Adw.StatusPage(
+                icon_name='dialog-error-symbolic', title='No se pudo leer',
+                description=GLib.markup_escape_text(str(error))) if error else pintar(valor, otra_vez))
+        otra_vez()
+
+    def abrir_actividad(self):
+        def pintar(valor, otra_vez):
+            p = Adw.PreferencesPage()
+            for titulo, sub, filas, medida in (
+                    ('Memoria', '', valor[0], datos.tamano),
+                    ('Procesador', '100 % es el procesador completo', valor[1], lambda n: f'{n:.0f} %')):
+                g = Adw.PreferencesGroup(title=titulo, description=sub)
+                for nombre, n in filas:
+                    f = fila(nombre)
+                    f.add_suffix(Gtk.Label(label=medida(n), css_classes=['numeric', 'dim-label']))
+                    g.add(f)
+                if not filas:
+                    g.add(fila('Está tranquilo'))
+                p.add(g)
+            g = Adw.PreferencesGroup()
+            g.add(boton('Medir otra vez', otra_vez))
+            p.add(g)
+            return p
+        self._abrir_leyendo('Qué usa más tu PC', actividad.medir, pintar)
+
+    def abrir_componentes(self):
+        def pintar(valor, _otra_vez):
+            p = Adw.PreferencesPage()
+            for titulo, filas in valor:
+                g = Adw.PreferencesGroup(title=titulo)
+                for nombre, dato in filas:
+                    g.add(fila(nombre, dato))
+                p.add(g)
+            return p
+        self._abrir_leyendo('Componentes', componentes.todo, pintar)
 
     # ── Un cierre ────────────────────────────────────────────────────────
     def abrir_cierre(self, c):

@@ -4,12 +4,14 @@ Para agregar otra: escribe la función y ponla en REVISIONES.
 """
 import json
 import os
+import re
 import shutil
 import time
 from collections import namedtuple
 from concurrent.futures import ThreadPoolExecutor
 
-from .datos import NoSePudo, cierres, correr, servicios_con_fallo, tamano
+from . import componentes
+from .datos import NoSePudo, cierres, correr, leer, pedir_diario, servicios_con_fallo, tamano, veces
 
 Problema = namedtuple('Problema', 'titulo consejo grave', defaults=(False,))
 
@@ -95,9 +97,89 @@ def cierres_repetidos():
             for c in cierres(7) if (n := sum(f > semana for f in c.fechas)) >= 3]
 
 
+def memoria():
+    kb = {k: int(v) for k, v in re.findall(r'^(\w+):\s+(\d+)', leer('/proc/meminfo'), re.M)}
+    if not kb.get('MemTotal') or 'MemAvailable' not in kb:
+        raise NoSePudo('El sistema no dice cuánta memoria queda.')
+    if kb['MemAvailable'] / kb['MemTotal'] < 0.08:
+        return [Problema('Casi no queda memoria libre', f'Quedan {tamano(kb["MemAvailable"] * 1024)}. Cierra '
+                         'programas; en «Qué usa más tu PC» ves cuáles gastan más.')]
+    return []
+
+
+def memoria_agotada():
+    pedir_diario()
+    texto = correr('journalctl', '-q', '--since', '-7d', '--no-pager', '-o', 'cat', '_TRANSPORT=kernel', 'PRIORITY=3',
+                   '+', '_SYSTEMD_UNIT=systemd-oomd.service')
+    muertos = re.findall(r'Killed process \d+ \((.+?)\)', texto)
+    muertos += [x.split('/')[-1] for x in re.findall(r'^Killed (/\S+) due to', texto, re.M)]
+    if not muertos:
+        return []
+    return [Problema(f'La memoria se acabó {veces(len(muertos))} esta semana',
+                     f'El sistema tuvo que cerrar: {", ".join(sorted(set(muertos))[:5])}. Usa menos programas a la vez.')]
+
+
+def apagones():
+    """Un arranque que termina sin llegar a shutdown.target no se apagó: se cortó."""
+    pedir_diario()
+    limite = time.time() - 30 * 86400
+    arranques = json.loads(correr('journalctl', '-q', '--list-boots', '--no-pager', '-o', 'json') or '[]')
+    limpios = set(correr('journalctl', '-q', '--since', '-31d', '--no-pager', '-o', 'cat', '--output-fields=_BOOT_ID',
+                         'UNIT=shutdown.target').split())
+    golpes = [a['last_entry'] / 1e6 for a in arranques
+              if a['index'] < 0 and a['last_entry'] / 1e6 > limite and a['boot_id'] not in limpios]
+    if not golpes:
+        return []
+    ultimo = time.strftime('%Y-%m-%d', time.localtime(max(golpes)))
+    return [Problema(f'La PC se apagó de golpe {veces(len(golpes))} este mes',
+                     f'La última, el {ultimo}. Pasa si se acaba la batería, se va la luz, o se traba y la apagas con '
+                     'el botón. Puede dañar archivos.')]
+
+
+def bateria():
+    pila = componentes.bateria()
+    if pila and pila[0] < 60:
+        return [Problema('La batería ya está gastada',
+                         f'Conserva {pila[0]} % de lo que duraba nueva. Es normal con los años; se puede cambiar.')]
+    return []
+
+
+def temperatura():
+    return [Problema(f'{t.nombre}: está muy caliente ({t.grados} °C)',
+                     'Destapa las rejillas, quita el polvo y no la uses sobre la cama.', grave=True)
+            for t in componentes.temperaturas() if t.limite > 60 and t.grados >= t.limite - 3]
+
+
+def controladores():
+    return [Problema(f'{p.tipo}: {p.nombre} no tiene controlador',
+                     'Esa pieza no va a funcionar. Actualiza el sistema o pide ayuda con un informe.')
+            for p in componentes.pci() if p.importante and not p.controlador]
+
+
+def hora():
+    d = dict(x.split('=', 1) for x in correr('timedatectl', 'show').splitlines() if '=' in x)
+    if d.get('NTP') == 'no':
+        return [Problema('La hora no se ajusta sola', 'Con la hora mal, muchas páginas no abren. Activa la hora '
+                         'automática en Configuración.')]
+    return []
+
+
+def conexion():
+    """Se lo pregunta a NetworkManager: esta app no se conecta a nada."""
+    estado = correr('nmcli', '-t', '-f', 'CONNECTIVITY', 'general').strip()
+    if estado == 'unknown':
+        raise NoSePudo('NetworkManager no sabe si hay internet.')
+    aviso = {'none': ('No hay red', 'Conéctate al Wi-Fi o revisa el cable.'),
+             'limited': ('Hay red, pero no internet', 'Reinicia el módem o prueba con otra red.'),
+             'portal': ('La red pide que inicies sesión', 'Abre el navegador y sigue los pasos de esa red.')}
+    return [Problema(*aviso[estado])] if estado in aviso else []
+
+
 REVISIONES = {
     'Espacio en disco': espacio, 'Servicios': servicios, 'Salud del disco': salud_del_disco,
     'Reinicio pendiente': reinicio, 'Paquetes': paquetes, 'Cierres repetidos': cierres_repetidos,
+    'Memoria': memoria, 'Memoria agotada': memoria_agotada, 'Apagones': apagones, 'Batería': bateria,
+    'Temperatura': temperatura, 'Controladores': controladores, 'Hora': hora, 'Internet': conexion,
 }
 
 

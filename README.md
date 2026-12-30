@@ -11,18 +11,28 @@ Python, GTK 4 y libadwaita. El informe sigue lo que pide el
 ./churros-diagnostico               # la ventana
 ./churros-diagnostico problemas     # sin escritorio (edición server)
 ./churros-diagnostico cierres
+./churros-diagnostico actividad     # qué usa más memoria y procesador
+./churros-diagnostico componentes   # BIOS, batería, temperaturas, USB y piezas
 ./churros-diagnostico informe > informe.md
 ```
 
 Necesita `python3-gi`, `gir1.2-adw-1` y systemd en Debian 13; `python-gobject` y `libadwaita` en Arch.
-Opcionales: `pciutils` (nombre de la gráfica) y `udisks2` (salud del disco).
+Opcionales: `pciutils` (piezas y controladores), `usbutils` (nombres de USB), `udisks2` (salud del disco) y
+NetworkManager (internet).
 
 **Debian no trae `systemd-coredump`.** Sin ese paquete los cierres no se registran, y la app lo dice.
 
+Los avisos de memoria agotada y apagones necesitan leer el diario del sistema: el usuario debe estar en el grupo
+`systemd-journal` (o `adm`). Si no lo está, la app dice que no pudo revisarlo.
+
 ## Qué revisa
 
-Espacio en disco, servicios que fallaron, salud del disco (SMART), reinicio pendiente, instalaciones a
-medias y programas que se cierran seguido. Lo que no pudo revisar aparece aparte: nunca lo cuenta como bueno.
+- **Disco:** espacio y salud (SMART).
+- **Sistema:** servicios que fallaron, reinicio pendiente, instalaciones a medias, hora automática, internet.
+- **Programas:** los que se cierran seguido y los que el sistema cerró por falta de memoria.
+- **PC:** memoria libre, batería gastada, calor, piezas sin controlador y apagones de golpe.
+
+Lo que no pudo revisar aparece aparte: nunca lo cuenta como bueno.
 
 ## Privacidad
 
@@ -37,6 +47,8 @@ medias y programas que se cierran seguido. Lo que no pudo revisar aparece aparte
 |---|---|
 | `datos.py` | Lee el sistema. No conoce GTK. |
 | `problemas.py` | Las revisiones. Para agregar una: escribe la función y ponla en `REVISIONES`. |
+| `componentes.py` | Placa, batería, temperaturas, USB y PCI. |
+| `actividad.py` | Qué programas usan más memoria y procesador. |
 | `tapar.py` | Tapa lo personal. |
 | `informe.py` | Arma el informe. |
 | `ventana.py` | La ventana. |
@@ -48,6 +60,8 @@ medias y programas que se cierran seguido. Lo que no pudo revisar aparece aparte
 - La traza del cierre solo aparece si systemd-coredump guarda volcados. Se probó con un texto de ejemplo, no
   con un cierre real.
 - Falta probar en ChurrOS instalado, sesiones completas de Plasma, Xfce y Niri, Arch y ARM.
+- La memoria de programas de otros usuarios es aproximada.
+- Calor, batería gastada, memoria agotada y piezas sin controlador se probaron con datos de ejemplo.
 
 ## Pruebas
 
