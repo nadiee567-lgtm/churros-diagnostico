@@ -1,0 +1,70 @@
+"""Tapa lo personal antes de compartir un texto.
+
+Ante la duda tapa de más: un informe con un número tapado sirve, uno con una clave no.
+Aun así no lo ve todo; por eso el informe se enseña y se puede editar antes de compartirlo.
+"""
+import getpass
+import ipaddress
+import pwd
+import re
+import socket
+from pathlib import Path
+
+GENERICOS = {'root', 'user', 'usuario', 'localhost', 'churros', 'debian', 'linux', 'live', 'home', 'system',
+             'admin', 'administrator', 'session', 'desktop', 'arch', 'niri', 'xfce'}
+UNIDADES = ('service', 'scope', 'slice', 'socket', 'timer', 'mount', 'target', 'device', 'path', 'automount', 'swap')
+
+CLAVE = r'''(?:pass(?:word|wd|phrase)?|contrase[ñn]a|clave|secret|token|api[_-]?key|access[_-]?key|
+            psk|authorization|cookie|session[_-]?id)'''
+REGLAS = [(re.compile(p, re.I | re.X | re.S), por) for p, por in [
+    (r'-----BEGIN\ [^-]*PRIVATE\ KEY-----.*?(?:-----END\ [^-]*-----|\Z)', '[clave]'),
+    (r'(\b[a-z][a-z0-9+.-]{0,20}://)[^\s/@]{1,300}@', r'\1[clave]@'),
+    (r'\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}', r'\1 [clave]'),
+    # clave=valor, "clave": "valor", --clave valor
+    (rf'((?:[\w-]{{0,40}}{CLAVE}[\w-]{{0,40}})["\']?\s*[=:]\s*)(?!\[clave\])(?:"[^"\n]*"|\'[^\'\n]*\'|[^\s,;&]+)', r'\1[clave]'),
+    (rf'(--?[\w-]{{0,40}}{CLAVE}[\w-]{{0,40}}\s+)(?!\[clave\])[^\s-]\S*', r'\1[clave]'),
+    (r'\b(?:gh[pousr]_|github_pat_|glpat-|sk-|xox[abprs]-|AKIA|AIza)[A-Za-z0-9_-]{10,}', '[clave]'),
+    (r'\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*', '[clave]'),
+    (r'\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b', '[id]'),
+    (r'(?<![0-9a-f:])(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}(?![0-9a-f:])', '[mac]'),
+    (r'\b[0-9a-f]{32,}\b', '[id]'),
+    (r'\b((?:serial(?:\ ?number)?|n[uú]mero\ de\ serie|s/n)\s*[:=]\s*)\S+', r'\1[id]'),
+    (r'\b(e?ssid\s*[:=]?\s*)(?:"[^"\n]*"|\'[^\'\n]*\'|[^\s,;]+)', r'\1[red]'),
+    (rf'(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.(?!(?:{"|".join(UNIDADES)})\b)[a-z]{{2,}}\b', '[correo]'),
+]]
+# Primero IPv6: algunas llevan una IPv4 al final.
+IPS = [re.compile(r'(?<![\w.:])[0-9A-Fa-f]{0,4}(?::[0-9A-Fa-f]{0,4}){2,7}(?:(?:\.\d{1,3}){3})?(?![\w:])'),
+       re.compile(r'(?<![\w.])\d{1,3}(?:\.\d{1,3}){3}(?!\w|\.\d)')]
+
+
+def _ip(m):
+    try:
+        ip = ipaddress.ip_address(m[0])
+    except ValueError:
+        return m[0]         # una hora, una versión…
+    return m[0] if ip.is_loopback or ip.is_unspecified else '[ip]'
+
+
+def nombres_propios():
+    """Usuario, nombre real y nombre de la PC: (palabra, con qué se tapa)."""
+    pares = [(socket.gethostname(), '[pc]'), (socket.gethostname().split('.')[0], '[pc]')]
+    try:
+        yo = pwd.getpwnam(getpass.getuser())
+        real = yo.pw_gecos.split(',')[0]
+        pares += [(yo.pw_name, '[usuario]'), (real, '[usuario]')]
+        pares += [(x, '[usuario]') for x in real.split() if len(x) > 3]
+    except (KeyError, OSError):
+        pass
+    pares = {(p, por) for p, por in pares if len(p) > 2 and p.casefold() not in GENERICOS}
+    return sorted(pares, key=lambda x: -len(x[0]))
+
+
+def tapar(texto, propios=None):
+    texto = texto.replace(str(Path.home()), '~') if len(str(Path.home())) > 1 else texto
+    for patron, por in REGLAS:
+        texto = patron.sub(por, texto)
+    for patron in IPS:
+        texto = patron.sub(_ip, texto)
+    for palabra, por in nombres_propios() if propios is None else propios:
+        texto = re.sub(rf'(?<![^\W_]){re.escape(palabra)}(?![^\W_])', lambda _m, por=por: por, texto, flags=re.I)
+    return texto
