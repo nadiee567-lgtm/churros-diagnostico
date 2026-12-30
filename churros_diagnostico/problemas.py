@@ -10,7 +10,7 @@ import time
 from collections import namedtuple
 from concurrent.futures import ThreadPoolExecutor
 
-from . import componentes
+from . import apagones, componentes, historial
 from .datos import NoSePudo, cierres, correr, leer, pedir_diario, servicios_con_fallo, tamano, veces
 from .idioma import _
 
@@ -122,21 +122,13 @@ def memoria_agotada():
                          programas=', '.join(sorted(set(muertos))[:5])))]
 
 
-def apagones():
-    """Un arranque que termina sin llegar a shutdown.target no se apagó: se cortó."""
-    pedir_diario()
-    limite = time.time() - 30 * 86400
-    arranques = json.loads(correr('journalctl', '-q', '--list-boots', '--no-pager', '-o', 'json') or '[]')
-    limpios = set(correr('journalctl', '-q', '--since', '-31d', '--no-pager', '-o', 'cat', '--output-fields=_BOOT_ID',
-                         'UNIT=shutdown.target').split())
-    golpes = [a['last_entry'] / 1e6 for a in arranques
-              if a['index'] < 0 and a['last_entry'] / 1e6 > limite and a['boot_id'] not in limpios]
-    if not golpes:
+def apagones_de_golpe():
+    lista = apagones.todos()
+    if not lista:
         return []
-    ultimo = time.strftime('%Y-%m-%d', time.localtime(max(golpes)))
-    return [Problema(_('La PC se apagó de golpe {veces} este mes').format(veces=veces(len(golpes))),
-                     _('La última, el {ultimo}. Pasa si se acaba la batería, se va la luz, o se traba y la apagas con '
-                     'el botón. Puede dañar archivos.').format(ultimo=ultimo))]
+    return [Problema(_('La PC se apagó de golpe {veces} este mes').format(veces=veces(len(lista))),
+                     _('La última, el {fecha}: {motivo} En «Apagones de golpe» ves cada una.').format(
+                         fecha=time.strftime('%Y-%m-%d', time.localtime(lista[0].fecha)), motivo=lista[0].motivo))]
 
 
 def bateria():
@@ -179,11 +171,34 @@ def conexion():
     return [Problema(*aviso[estado])] if estado in aviso else []
 
 
+def tendencias():
+    """Anota el punto de hoy y avisa si algo va empeorando."""
+    puntos = historial.anotar()
+    salida = []
+    if (baja := historial.bateria_baja(puntos)) >= 5:
+        salida.append(Problema(_('La batería se está gastando rápido'),
+                               _('Perdió {n} puntos de capacidad en los últimos meses.').format(n=baja)))
+    dias = historial.dias_para_llenarse(puntos)
+    if dias is not None and dias < 30:
+        salida.append(Problema(_('El disco se va a llenar'),
+                               _('A este paso se llena en {n} días.').format(n=dias)))
+    try:
+        arranques = [s for _t, s in historial.arranques()]
+    except NoSePudo:
+        arranques = []      # otras revisiones ya dicen que falta permiso; esto no debe esconder lo de arriba
+    if lento := historial.arranque_lento(arranques):
+        salida.append(Problema(_('La PC tarda más en arrancar'), _('Antes {antes} s, ahora {ahora} s. En «Qué cambió» '
+                               'puedes ver qué se instaló.').format(antes=lento[0], ahora=lento[1])))
+    return salida
+
+
 REVISIONES = {
     _('Espacio en disco'): espacio, _('Servicios'): servicios, _('Salud del disco'): salud_del_disco,
     _('Reinicio pendiente'): reinicio, _('Paquetes'): paquetes, _('Cierres repetidos'): cierres_repetidos,
-    _('Memoria'): memoria, _('Memoria agotada'): memoria_agotada, _('Apagones'): apagones, _('Batería'): bateria,
+    _('Memoria'): memoria, _('Memoria agotada'): memoria_agotada, _('Apagones'): apagones_de_golpe,
+    _('Batería'): bateria,
     _('Temperatura'): temperatura, _('Controladores'): controladores, _('Hora'): hora, _('Internet'): conexion,
+    _('Tendencias'): tendencias,
 }
 
 

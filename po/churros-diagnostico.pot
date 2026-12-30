@@ -19,6 +19,122 @@ msgstr ""
 msgid "El sistema (núcleo)"
 msgstr ""
 
+msgid "Se acabó la memoria."
+msgstr ""
+
+msgid "Usa menos programas a la vez."
+msgstr ""
+
+msgid "Se calentó demasiado."
+msgstr ""
+
+msgid "Destapa las rejillas, quita el polvo y no la uses sobre la cama."
+msgstr ""
+
+msgid "Se trabó la gráfica."
+msgstr ""
+
+msgid "Actualiza el sistema. Si sigue, crea un informe y repórtalo."
+msgstr ""
+
+msgid "Falló el disco."
+msgstr ""
+
+msgid ""
+"Copia ya tus archivos importantes a otro lado. Luego revisa o cambia el "
+"disco."
+msgstr ""
+
+msgid "Se trabó el sistema."
+msgstr ""
+
+msgid "Estaba suspendida y no volvió a despertar."
+msgstr ""
+
+msgid ""
+"Se le acabó la batería dormida, o no pudo despertar y la apagaste con el "
+"botón. Si pasa seguido, apágala en vez de suspenderla."
+msgstr ""
+
+msgid "No quedó ninguna pista."
+msgstr ""
+
+msgid ""
+"Es lo normal si se va la luz, se acaba la batería o dejas presionado el "
+"botón."
+msgstr ""
+
+msgid "instalado"
+msgstr ""
+
+msgid "actualizado"
+msgstr ""
+
+msgid "quitado"
+msgstr ""
+
+#, python-brace-format
+msgid "No se pudo leer {archivo}."
+msgstr ""
+
+msgid "No encontré el registro de lo que se instala en esta PC."
+msgstr ""
+
+#, python-brace-format
+msgid "{n} paquete cambió"
+msgid_plural "{n} paquetes cambiaron"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-brace-format
+msgid "{programa} se cerró {veces}"
+msgstr ""
+
+msgid "La PC se apagó de golpe"
+msgstr ""
+
+msgid "arranca con la PC"
+msgstr ""
+
+msgid "Sistema"
+msgstr ""
+
+msgid "Servicios que fallan"
+msgstr ""
+
+msgid "falla"
+msgstr ""
+
+msgid "Servicios que arrancan con la PC"
+msgstr ""
+
+msgid "Piezas"
+msgstr ""
+
+msgid "Conectado por USB"
+msgstr ""
+
+msgid "Programas instalados"
+msgstr ""
+
+msgid "Es nuevo"
+msgstr ""
+
+#, python-brace-format
+msgid "Nuevo: {estado}"
+msgstr ""
+
+msgid "Ya no está"
+msgstr ""
+
+#, python-brace-format
+msgid "Ya no: {estado}"
+msgstr ""
+
+#, python-brace-format
+msgid "Antes {antes}, ahora {ahora}"
+msgstr ""
+
 msgid "Red"
 msgstr ""
 
@@ -103,9 +219,6 @@ msgstr ""
 msgid "Placa y estado"
 msgstr ""
 
-msgid "Conectado por USB"
-msgstr ""
-
 msgid "Dentro de la PC"
 msgstr ""
 
@@ -170,9 +283,6 @@ msgstr ""
 msgid "sin escritorio"
 msgstr ""
 
-msgid "Sistema"
-msgstr ""
-
 msgid "Versión"
 msgstr ""
 
@@ -207,6 +317,27 @@ msgstr ""
 msgid "{libre} libres de {total}"
 msgstr ""
 
+#, python-brace-format
+msgid "No se pudo guardar en {carpeta}: {error}"
+msgstr ""
+
+msgid "Espacio libre"
+msgstr ""
+
+#, python-brace-format
+msgid "A este paso se llena en {n} días"
+msgstr ""
+
+#, python-brace-format
+msgid "{n} s la última vez; lo normal son {normal} s"
+msgstr ""
+
+msgid "Todavía no hay datos"
+msgstr ""
+
+msgid "Tiempo de arranque"
+msgstr ""
+
 msgid "Tu PC"
 msgstr ""
 
@@ -223,6 +354,18 @@ msgid "Programas que se cerraron solos"
 msgstr ""
 
 msgid "En los últimos 30 días"
+msgstr ""
+
+msgid "Apagones de golpe"
+msgstr ""
+
+msgid "Cuándo y qué pasaba, sin los mensajes"
+msgstr ""
+
+msgid "Qué cambió"
+msgstr ""
+
+msgid "Lo que se instaló o actualizó en las últimas dos semanas"
 msgstr ""
 
 msgid "Componentes"
@@ -253,6 +396,13 @@ msgstr ""
 msgid "- systemd-coredump no está instalado: los cierres no se registran."
 msgstr ""
 
+#, python-brace-format
+msgid "y {n} más"
+msgstr ""
+
+msgid "No encontré problemas"
+msgstr ""
+
 msgid "Ninguno."
 msgstr ""
 
@@ -279,10 +429,31 @@ msgstr ""
 msgid "BIOS, batería, temperaturas, USB y piezas"
 msgstr ""
 
+msgid "las veces que la PC se apagó de golpe y por qué"
+msgstr ""
+
+msgid "qué se instaló y qué empezó a fallar, día por día"
+msgstr ""
+
+msgid "cómo han ido la batería, el disco y el arranque"
+msgstr ""
+
+msgid "qué es distinto de cuando la PC iba bien"
+msgstr ""
+
+msgid "guarda cómo está hoy, para comparar después"
+msgstr ""
+
+msgid "un resumen en código QR, para pasarlo al celular sin internet"
+msgstr ""
+
 msgid "escribe el informe para pedir ayuda, sin mandarlo"
 msgstr ""
 
 msgid "agrega BIOS, batería, USB y piezas"
+msgstr ""
+
+msgid "agrega lo que se instaló o actualizó"
 msgstr ""
 
 msgid "agrega los errores del sistema"
@@ -294,6 +465,20 @@ msgstr ""
 msgid "Los cierres no se registran: falta instalar systemd-coredump."
 msgstr ""
 
+msgid "Guardado. Cuando algo falle, compara."
+msgstr ""
+
+msgid ""
+"Todavía no guardas cómo está la PC cuando va bien. Usa: comparar --guardar"
+msgstr ""
+
+#, python-brace-format
+msgid "Comparado con el {fecha}"
+msgstr ""
+
+msgid "Todo sigue igual."
+msgstr ""
+
 msgid "GRAVE"
 msgstr ""
 
@@ -302,9 +487,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "No se pudo revisar: {nombre}. {motivo}"
-msgstr ""
-
-msgid "No encontré problemas"
 msgstr ""
 
 msgid "En lo que pude revisar."
@@ -341,11 +523,6 @@ msgid "El disco {modelo} avisa que puede fallar"
 msgstr ""
 
 msgid ""
-"Copia ya tus archivos importantes a otro lado. Luego revisa o cambia el "
-"disco."
-msgstr ""
-
-msgid ""
 "Ningún disco da datos de su salud (es normal en máquinas virtuales y USB)."
 msgstr ""
 
@@ -363,9 +540,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "{programa} se cerró solo {n} veces esta semana"
-msgstr ""
-
-msgid "Actualiza el sistema. Si sigue, crea un informe y repórtalo."
 msgstr ""
 
 msgid "El sistema no dice cuánta memoria queda."
@@ -393,9 +567,7 @@ msgid "La PC se apagó de golpe {veces} este mes"
 msgstr ""
 
 #, python-brace-format
-msgid ""
-"La última, el {ultimo}. Pasa si se acaba la batería, se va la luz, o se "
-"traba y la apagas con el botón. Puede dañar archivos."
+msgid "La última, el {fecha}: {motivo} En «Apagones de golpe» ves cada una."
 msgstr ""
 
 msgid "La batería ya está gastada"
@@ -409,9 +581,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "{nombre}: está muy caliente ({grados} °C)"
-msgstr ""
-
-msgid "Destapa las rejillas, quita el polvo y no la uses sobre la cama."
 msgstr ""
 
 #, python-brace-format
@@ -452,6 +621,28 @@ msgstr ""
 msgid "Abre el navegador y sigue los pasos de esa red."
 msgstr ""
 
+msgid "La batería se está gastando rápido"
+msgstr ""
+
+#, python-brace-format
+msgid "Perdió {n} puntos de capacidad en los últimos meses."
+msgstr ""
+
+msgid "El disco se va a llenar"
+msgstr ""
+
+#, python-brace-format
+msgid "A este paso se llena en {n} días."
+msgstr ""
+
+msgid "La PC tarda más en arrancar"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Antes {antes} s, ahora {ahora} s. En «Qué cambió» puedes ver qué se instaló."
+msgstr ""
+
 msgid "Espacio en disco"
 msgstr ""
 
@@ -488,8 +679,26 @@ msgstr ""
 msgid "Internet"
 msgstr ""
 
+msgid "Tendencias"
+msgstr ""
+
 #, python-brace-format
 msgid "Error de Diagnóstico: {error}"
+msgstr ""
+
+msgid ""
+"Falta libqrencode. En Debian se instala con el paquete libqrencode4, y en "
+"Arch con qrencode."
+msgstr ""
+
+msgid "No hay texto que poner en el código."
+msgstr ""
+
+#, python-brace-format
+msgid "El texto es muy largo para un código QR. Quítale {n} letras."
+msgstr ""
+
+msgid "No se pudo hacer el código QR."
 msgstr ""
 
 msgid "[clave]"
@@ -502,6 +711,9 @@ msgid "[correo]"
 msgstr ""
 
 msgid "[red]"
+msgstr ""
+
+msgid "Código QR con el texto de abajo"
 msgstr ""
 
 msgid "Diagnóstico"
@@ -544,6 +756,24 @@ msgstr ""
 msgid "Los programas que gastan más memoria y procesador"
 msgstr ""
 
+msgid "Lo que se instaló y lo que empezó a fallar, día por día"
+msgstr ""
+
+msgid "Qué pasaba justo antes"
+msgstr ""
+
+msgid "Cómo ha ido"
+msgstr ""
+
+msgid "Batería, disco y arranque con el tiempo"
+msgstr ""
+
+msgid "Comparar con cuando iba bien"
+msgstr ""
+
+msgid "Qué es distinto ahora"
+msgstr ""
+
 msgid "Leyendo…"
 msgstr ""
 
@@ -560,6 +790,48 @@ msgstr ""
 msgid "Medir otra vez"
 msgstr ""
 
+msgid ""
+"Si algo empezó a fallar, mira qué se instaló ese día o poco antes. No "
+"siempre es la causa."
+msgstr ""
+
+msgid "Nada en los últimos 30 días"
+msgstr ""
+
+msgid "Lo último que se anotó"
+msgstr ""
+
+msgid "Ninguno en los últimos 30 días"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"La batería y el disco se anotan una vez al día, cuando abres Diagnóstico. "
+"Desde el {fecha}."
+msgstr ""
+
+msgid "¿Reemplazar lo guardado?"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Se pierde lo que guardaste el {fecha}. Hazlo solo si ahora la PC va bien."
+msgstr ""
+
+msgid "Cancelar"
+msgstr ""
+
+msgid "Reemplazar"
+msgstr ""
+
+msgid ""
+"Guarda cómo está tu PC hoy, si va bien. El día que falle, aquí verás qué es "
+"distinto: programas, servicios y piezas. Se queda en tu PC."
+msgstr ""
+
+msgid "Guardar cómo está hoy"
+msgstr ""
+
 msgid "Qué pasó"
 msgstr ""
 
@@ -574,6 +846,23 @@ msgstr ""
 msgid "Se cerró {veces}"
 msgstr ""
 
+msgid "Qué cambió antes"
+msgstr ""
+
+msgid "Buscando…"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"En los 3 días antes del primer cierre: {cambios}. No siempre es la causa."
+msgstr ""
+
+msgid "Nada en los 3 días antes del primer cierre"
+msgstr ""
+
+msgid "No viene de un paquete del sistema"
+msgstr ""
+
 msgid "Detalles técnicos"
 msgstr ""
 
@@ -581,12 +870,6 @@ msgid "Archivo"
 msgstr ""
 
 msgid "Paquete"
-msgstr ""
-
-msgid "Buscando…"
-msgstr ""
-
-msgid "No viene de un paquete del sistema"
 msgstr ""
 
 msgid "¿Qué quieres incluir?"
@@ -598,6 +881,21 @@ msgid ""
 msgstr ""
 
 msgid "Ver informe"
+msgstr ""
+
+msgid "Resumen en código QR"
+msgstr ""
+
+msgid "Texto del código"
+msgstr ""
+
+msgid "Escanéalo con la cámara del celular. No pasa por internet."
+msgstr ""
+
+msgid "Quien lo escanee ve este texto: borra lo que no quieras compartir"
+msgstr ""
+
+msgid "Código QR"
 msgstr ""
 
 msgid "Escribiendo el informe…"

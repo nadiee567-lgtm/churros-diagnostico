@@ -7,6 +7,10 @@ ayuda. La idea viene de [mintreport](https://github.com/linuxmint/mintreport), e
 Python, GTK 4 y libadwaita. El informe sigue lo que pide el
 [issue #337](https://github.com/ChurrOS-GNU-Linux/ChurrOS/issues/337).
 
+![Qué cambió, apagones, historial y código QR](docs/pantallas.png)
+
+Las imágenes tienen datos inventados.
+
 ## Usarlo
 
 ```sh
@@ -14,6 +18,12 @@ Python, GTK 4 y libadwaita. El informe sigue lo que pide el
 ./churros-diagnostico problemas     # sin escritorio (edición server)
 ./churros-diagnostico cierres
 ./churros-diagnostico actividad     # qué usa más memoria y procesador
+./churros-diagnostico cambios       # qué se instaló y qué empezó a fallar, día por día
+./churros-diagnostico apagones      # cuándo se apagó de golpe y qué pasaba
+./churros-diagnostico historial     # cómo han ido la batería, el disco y el arranque
+./churros-diagnostico comparar --guardar    # cuando la PC va bien
+./churros-diagnostico comparar              # cuando falla: qué es distinto
+./churros-diagnostico qr            # resumen en código QR, sin internet
 ./churros-diagnostico componentes   # BIOS, batería, temperaturas, USB y piezas
 ./churros-diagnostico informe > informe.md
 ```
@@ -21,13 +31,13 @@ Python, GTK 4 y libadwaita. El informe sigue lo que pide el
 Sale en español o en inglés según el idioma de la PC. Para forzarlo: `LANGUAGE=en ./churros-diagnostico`.
 
 Necesita `python3-gi`, `gir1.2-adw-1` y systemd en Debian 13; `python-gobject` y `libadwaita` en Arch.
-Opcionales: `pciutils` (piezas y controladores), `usbutils` (nombres de USB), `udisks2` (salud del disco) y
-NetworkManager (internet).
+Opcionales: `pciutils` (piezas y controladores), `usbutils` (nombres de USB), `udisks2` (salud del disco),
+NetworkManager (internet) y `libqrencode4` (código QR; en Arch, `qrencode`).
 
 **Debian no trae `systemd-coredump`.** Sin ese paquete los cierres no se registran, y la app lo dice.
 
-Los avisos de memoria agotada y apagones necesitan leer el diario del sistema: el usuario debe estar en el grupo
-`systemd-journal` (o `adm`). Si no lo está, la app dice que no pudo revisarlo.
+Los avisos de memoria agotada, los apagones y el tiempo de arranque necesitan leer el diario del sistema: el
+usuario debe estar en el grupo `systemd-journal` (o `adm`). Si no lo está, la app dice que no pudo revisarlo.
 
 ## Qué revisa
 
@@ -35,12 +45,16 @@ Los avisos de memoria agotada y apagones necesitan leer el diario del sistema: e
 - **Sistema:** servicios que fallaron, reinicio pendiente, instalaciones a medias, hora automática, internet.
 - **Programas:** los que se cierran seguido y los que el sistema cerró por falta de memoria.
 - **PC:** memoria libre, batería gastada, calor, piezas sin controlador y apagones de golpe.
+- **Con el tiempo:** si la batería se gasta rápido, el disco se va a llenar o la PC tarda más en arrancar.
 
 Lo que no pudo revisar aparece aparte: nunca lo cuenta como bueno.
 
 ## Privacidad
 
-- Solo lee. No cambia nada, no pide contraseña y no usa internet.
+- No cambia nada del sistema, no pide contraseña y no usa internet.
+- Lo único que escribe por su cuenta es su historial y lo que guardas para comparar, en
+  `~/.local/state/churros-diagnostico/`. Solo lo puede leer tu usuario y no sale de la PC. Puedes borrarlo.
+- El código QR se hace en la PC. Quien lo escanee ve el texto que aparece debajo, y lo puedes editar antes.
 - El informe no se manda: tú eliges qué incluir, lo lees, lo editas y lo copias o lo guardas.
 - Tapa usuario, nombre de la PC, claves, IP, MAC, correos, redes Wi-Fi e identificadores. No puede
   reconocerlo todo: hay que leerlo antes de compartirlo.
@@ -53,6 +67,11 @@ Lo que no pudo revisar aparece aparte: nunca lo cuenta como bueno.
 | `problemas.py` | Las revisiones. Para agregar una: escribe la función y ponla en `REVISIONES`. |
 | `componentes.py` | Placa, batería, temperaturas, USB y PCI. |
 | `actividad.py` | Qué programas usan más memoria y procesador. |
+| `cambios.py` | Qué se instaló (dpkg, pacman o rpm) y qué falló cada día. |
+| `apagones.py` | Apagones de golpe y qué pasaba antes. Para reconocer otra causa: agrégala a `PISTAS`. |
+| `historial.py`, `comparar.py` | Cómo ha ido la PC y qué es distinto de cuando iba bien. |
+| `guardado.py` | Lo único que se escribe en el disco. |
+| `qr.py` | El código QR, con libqrencode. |
 | `idioma.py`, `po/` | Traducciones. Tras cambiar un texto: edita `po/en.po` y corre `./traducir.sh`. |
 | `tapar.py` | Tapa lo personal. |
 | `informe.py` | Arma el informe. |
@@ -65,8 +84,12 @@ Lo que no pudo revisar aparece aparte: nunca lo cuenta como bueno.
 - La traza del cierre solo aparece si systemd-coredump guarda volcados. Se probó con un texto de ejemplo, no
   con un cierre real.
 - Falta probar en ChurrOS instalado, sesiones completas de Plasma, Xfce y Niri, Arch y ARM.
+- «Qué cambió» junta fechas; no prueba que un paquete sea la causa.
+- El historial de batería y disco empieza el día que abres la app: no hay nada en segundo plano.
+- En Fedora no se sabe si un paquete es nuevo ni qué se quitó.
 - La memoria de programas de otros usuarios es aproximada.
-- Calor, batería gastada, memoria agotada y piezas sin controlador se probaron con datos de ejemplo.
+- Calor, batería gastada, memoria agotada, piezas sin controlador, tendencias y apagones que no son por suspensión se
+  probaron con datos de ejemplo.
 
 ## Pruebas
 

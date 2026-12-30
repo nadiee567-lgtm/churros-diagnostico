@@ -12,6 +12,129 @@ msgstr ""
 msgid "El sistema (núcleo)"
 msgstr "The system (kernel)"
 
+msgid "Se acabó la memoria."
+msgstr "Memory ran out."
+
+msgid "Usa menos programas a la vez."
+msgstr "Use fewer programs at the same time."
+
+msgid "Se calentó demasiado."
+msgstr "It got too hot."
+
+msgid "Destapa las rejillas, quita el polvo y no la uses sobre la cama."
+msgstr "Uncover the vents, clean out the dust and do not use it on the bed."
+
+msgid "Se trabó la gráfica."
+msgstr "The graphics froze."
+
+msgid "Actualiza el sistema. Si sigue, crea un informe y repórtalo."
+msgstr ""
+"Update the system. If it keeps happening, create a report and submit it."
+
+msgid "Falló el disco."
+msgstr "The disk failed."
+
+msgid ""
+"Copia ya tus archivos importantes a otro lado. Luego revisa o cambia el "
+"disco."
+msgstr ""
+"Copy your important files somewhere else now. Then check or replace the disk."
+
+msgid "Se trabó el sistema."
+msgstr "The system froze."
+
+msgid "Estaba suspendida y no volvió a despertar."
+msgstr "It was suspended and never woke up."
+
+msgid ""
+"Se le acabó la batería dormida, o no pudo despertar y la apagaste con el "
+"botón. Si pasa seguido, apágala en vez de suspenderla."
+msgstr ""
+"The battery ran out while it slept, or it could not wake up and you turned "
+"it off with the button. If it happens often, shut it down instead of "
+"suspending it."
+
+msgid "No quedó ninguna pista."
+msgstr "It left no clues."
+
+msgid ""
+"Es lo normal si se va la luz, se acaba la batería o dejas presionado el "
+"botón."
+msgstr ""
+"This is normal when the power goes out, the battery runs out or you hold "
+"down the power button."
+
+msgid "instalado"
+msgstr "installed"
+
+msgid "actualizado"
+msgstr "updated"
+
+msgid "quitado"
+msgstr "removed"
+
+#, python-brace-format
+msgid "No se pudo leer {archivo}."
+msgstr "Could not read {archivo}."
+
+msgid "No encontré el registro de lo que se instala en esta PC."
+msgstr "I could not find the record of what gets installed on this PC."
+
+#, python-brace-format
+msgid "{n} paquete cambió"
+msgid_plural "{n} paquetes cambiaron"
+msgstr[0] "{n} package changed"
+msgstr[1] "{n} packages changed"
+
+#, python-brace-format
+msgid "{programa} se cerró {veces}"
+msgstr "{programa} crashed {veces}"
+
+msgid "La PC se apagó de golpe"
+msgstr "The PC shut down abruptly"
+
+msgid "arranca con la PC"
+msgstr "starts with the PC"
+
+msgid "Sistema"
+msgstr "System"
+
+msgid "Servicios que fallan"
+msgstr "Services that fail"
+
+msgid "falla"
+msgstr "fails"
+
+msgid "Servicios que arrancan con la PC"
+msgstr "Services that start with the PC"
+
+msgid "Piezas"
+msgstr "Devices"
+
+msgid "Conectado por USB"
+msgstr "Connected by USB"
+
+msgid "Programas instalados"
+msgstr "Installed programs"
+
+msgid "Es nuevo"
+msgstr "It is new"
+
+#, python-brace-format
+msgid "Nuevo: {estado}"
+msgstr "New: {estado}"
+
+msgid "Ya no está"
+msgstr "No longer there"
+
+#, python-brace-format
+msgid "Ya no: {estado}"
+msgstr "No longer: {estado}"
+
+#, python-brace-format
+msgid "Antes {antes}, ahora {ahora}"
+msgstr "Before {antes}, now {ahora}"
+
 msgid "Red"
 msgstr "Network"
 
@@ -96,9 +219,6 @@ msgstr "Nothing"
 msgid "Placa y estado"
 msgstr "Board and status"
 
-msgid "Conectado por USB"
-msgstr "Connected by USB"
-
 msgid "Dentro de la PC"
 msgstr "Inside the PC"
 
@@ -172,9 +292,6 @@ msgstr "unknown"
 msgid "sin escritorio"
 msgstr "no desktop"
 
-msgid "Sistema"
-msgstr "System"
-
 msgid "Versión"
 msgstr "Version"
 
@@ -209,6 +326,27 @@ msgstr "System disk"
 msgid "{libre} libres de {total}"
 msgstr "{libre} free of {total}"
 
+#, python-brace-format
+msgid "No se pudo guardar en {carpeta}: {error}"
+msgstr "Could not save in {carpeta}: {error}"
+
+msgid "Espacio libre"
+msgstr "Free space"
+
+#, python-brace-format
+msgid "A este paso se llena en {n} días"
+msgstr "At this rate it fills up in {n} days"
+
+#, python-brace-format
+msgid "{n} s la última vez; lo normal son {normal} s"
+msgstr "{n} s last time; {normal} s is usual"
+
+msgid "Todavía no hay datos"
+msgstr "No data yet"
+
+msgid "Tiempo de arranque"
+msgstr "Startup time"
+
 msgid "Tu PC"
 msgstr "Your PC"
 
@@ -226,6 +364,18 @@ msgstr "Programs that crashed"
 
 msgid "En los últimos 30 días"
 msgstr "In the last 30 days"
+
+msgid "Apagones de golpe"
+msgstr "Abrupt shutdowns"
+
+msgid "Cuándo y qué pasaba, sin los mensajes"
+msgstr "When, and what was going on, without the messages"
+
+msgid "Qué cambió"
+msgstr "What changed"
+
+msgid "Lo que se instaló o actualizó en las últimas dos semanas"
+msgstr "What was installed or updated in the last two weeks"
 
 msgid "Componentes"
 msgstr "Hardware"
@@ -255,6 +405,13 @@ msgstr "unknown signal"
 msgid "- systemd-coredump no está instalado: los cierres no se registran."
 msgstr "- systemd-coredump is not installed: crashes are not recorded."
 
+#, python-brace-format
+msgid "y {n} más"
+msgstr "and {n} more"
+
+msgid "No encontré problemas"
+msgstr "I found no problems"
+
 msgid "Ninguno."
 msgstr "None."
 
@@ -281,11 +438,32 @@ msgstr "which programs use the most memory and processor"
 msgid "BIOS, batería, temperaturas, USB y piezas"
 msgstr "BIOS, battery, temperatures, USB and devices"
 
+msgid "las veces que la PC se apagó de golpe y por qué"
+msgstr "the times the PC shut down abruptly and why"
+
+msgid "qué se instaló y qué empezó a fallar, día por día"
+msgstr "what was installed and what began to fail, day by day"
+
+msgid "cómo han ido la batería, el disco y el arranque"
+msgstr "how the battery, disk and startup have been doing"
+
+msgid "qué es distinto de cuando la PC iba bien"
+msgstr "what is different from when the PC worked well"
+
+msgid "guarda cómo está hoy, para comparar después"
+msgstr "saves how it is today, to compare later"
+
+msgid "un resumen en código QR, para pasarlo al celular sin internet"
+msgstr "a summary as a QR code, to pass it to your phone without internet"
+
 msgid "escribe el informe para pedir ayuda, sin mandarlo"
 msgstr "writes the report to ask for help, without sending it"
 
 msgid "agrega BIOS, batería, USB y piezas"
 msgstr "adds BIOS, battery, USB and devices"
+
+msgid "agrega lo que se instaló o actualizó"
+msgstr "adds what was installed or updated"
 
 msgid "agrega los errores del sistema"
 msgstr "adds the system errors"
@@ -297,6 +475,21 @@ msgid "Los cierres no se registran: falta instalar systemd-coredump."
 msgstr ""
 "Crashes are not being recorded: systemd-coredump needs to be installed."
 
+msgid "Guardado. Cuando algo falle, compara."
+msgstr "Saved. When something fails, compare."
+
+msgid ""
+"Todavía no guardas cómo está la PC cuando va bien. Usa: comparar --guardar"
+msgstr ""
+"You have not saved how the PC is when it works well. Use: compare --save"
+
+#, python-brace-format
+msgid "Comparado con el {fecha}"
+msgstr "Compared with {fecha}"
+
+msgid "Todo sigue igual."
+msgstr "Everything is still the same."
+
 msgid "GRAVE"
 msgstr "SERIOUS"
 
@@ -306,9 +499,6 @@ msgstr "warning"
 #, python-brace-format
 msgid "No se pudo revisar: {nombre}. {motivo}"
 msgstr "Could not check: {nombre}. {motivo}"
-
-msgid "No encontré problemas"
-msgstr "I found no problems"
 
 msgid "En lo que pude revisar."
 msgstr "Among the things I could check."
@@ -345,12 +535,6 @@ msgid "El disco {modelo} avisa que puede fallar"
 msgstr "The disk {modelo} warns that it may fail"
 
 msgid ""
-"Copia ya tus archivos importantes a otro lado. Luego revisa o cambia el "
-"disco."
-msgstr ""
-"Copy your important files somewhere else now. Then check or replace the disk."
-
-msgid ""
 "Ningún disco da datos de su salud (es normal en máquinas virtuales y USB)."
 msgstr ""
 "No disk reports its health (this is normal in virtual machines and USB "
@@ -371,10 +555,6 @@ msgstr "Open a terminal and run: sudo dpkg --configure -a"
 #, python-brace-format
 msgid "{programa} se cerró solo {n} veces esta semana"
 msgstr "{programa} crashed {n} times this week"
-
-msgid "Actualiza el sistema. Si sigue, crea un informe y repórtalo."
-msgstr ""
-"Update the system. If it keeps happening, create a report and submit it."
 
 msgid "El sistema no dice cuánta memoria queda."
 msgstr "The system does not say how much memory is left."
@@ -404,13 +584,8 @@ msgid "La PC se apagó de golpe {veces} este mes"
 msgstr "The PC shut down abruptly {veces} this month"
 
 #, python-brace-format
-msgid ""
-"La última, el {ultimo}. Pasa si se acaba la batería, se va la luz, o se "
-"traba y la apagas con el botón. Puede dañar archivos."
-msgstr ""
-"Last time: {ultimo}. It happens when the battery runs out, the power goes "
-"out, or the PC freezes and you turn it off with the button. It can damage "
-"files."
+msgid "La última, el {fecha}: {motivo} En «Apagones de golpe» ves cada una."
+msgstr "Last time, {fecha}: {motivo} “Abrupt shutdowns” shows each one."
 
 msgid "La batería ya está gastada"
 msgstr "The battery is worn out"
@@ -426,9 +601,6 @@ msgstr ""
 #, python-brace-format
 msgid "{nombre}: está muy caliente ({grados} °C)"
 msgstr "{nombre}: it is very hot ({grados} °C)"
-
-msgid "Destapa las rejillas, quita el polvo y no la uses sobre la cama."
-msgstr "Uncover the vents, clean out the dust and do not use it on the bed."
 
 #, python-brace-format
 msgid "{tipo}: {nombre} no tiene controlador"
@@ -471,6 +643,29 @@ msgstr "The network wants you to sign in"
 msgid "Abre el navegador y sigue los pasos de esa red."
 msgstr "Open the browser and follow the steps for that network."
 
+msgid "La batería se está gastando rápido"
+msgstr "The battery is wearing out fast"
+
+#, python-brace-format
+msgid "Perdió {n} puntos de capacidad en los últimos meses."
+msgstr "It lost {n} points of capacity in recent months."
+
+msgid "El disco se va a llenar"
+msgstr "The disk is going to fill up"
+
+#, python-brace-format
+msgid "A este paso se llena en {n} días."
+msgstr "At this rate it fills up in {n} days."
+
+msgid "La PC tarda más en arrancar"
+msgstr "The PC takes longer to start"
+
+#, python-brace-format
+msgid ""
+"Antes {antes} s, ahora {ahora} s. En «Qué cambió» puedes ver qué se instaló."
+msgstr ""
+"Before {antes} s, now {ahora} s. “What changed” shows what was installed."
+
 msgid "Espacio en disco"
 msgstr "Disk space"
 
@@ -507,9 +702,29 @@ msgstr "Clock"
 msgid "Internet"
 msgstr "Internet"
 
+msgid "Tendencias"
+msgstr "Trends"
+
 #, python-brace-format
 msgid "Error de Diagnóstico: {error}"
 msgstr "Diagnostics error: {error}"
+
+msgid ""
+"Falta libqrencode. En Debian se instala con el paquete libqrencode4, y en "
+"Arch con qrencode."
+msgstr ""
+"libqrencode is missing. On Debian, install the libqrencode4 package; on "
+"Arch, qrencode."
+
+msgid "No hay texto que poner en el código."
+msgstr "There is no text to put in the code."
+
+#, python-brace-format
+msgid "El texto es muy largo para un código QR. Quítale {n} letras."
+msgstr "The text is too long for a QR code. Remove {n} letters."
+
+msgid "No se pudo hacer el código QR."
+msgstr "The QR code could not be made."
 
 msgid "[clave]"
 msgstr "[key]"
@@ -522,6 +737,9 @@ msgstr "[email]"
 
 msgid "[red]"
 msgstr "[network]"
+
+msgid "Código QR con el texto de abajo"
+msgstr "QR code with the text below"
 
 msgid "Diagnóstico"
 msgstr "Diagnostics"
@@ -563,6 +781,24 @@ msgstr "What uses your PC most"
 msgid "Los programas que gastan más memoria y procesador"
 msgstr "The programs that use the most memory and processor"
 
+msgid "Lo que se instaló y lo que empezó a fallar, día por día"
+msgstr "What was installed and what began to fail, day by day"
+
+msgid "Qué pasaba justo antes"
+msgstr "What was going on just before"
+
+msgid "Cómo ha ido"
+msgstr "How it has been doing"
+
+msgid "Batería, disco y arranque con el tiempo"
+msgstr "Battery, disk and startup over time"
+
+msgid "Comparar con cuando iba bien"
+msgstr "Compare with when it worked well"
+
+msgid "Qué es distinto ahora"
+msgstr "What is different now"
+
 msgid "Leyendo…"
 msgstr "Reading…"
 
@@ -580,6 +816,55 @@ msgstr "All quiet"
 msgid "Medir otra vez"
 msgstr "Measure again"
 
+msgid ""
+"Si algo empezó a fallar, mira qué se instaló ese día o poco antes. No "
+"siempre es la causa."
+msgstr ""
+"If something began to fail, see what was installed that day or shortly "
+"before. It is not always the cause."
+
+msgid "Nada en los últimos 30 días"
+msgstr "Nothing in the last 30 days"
+
+msgid "Lo último que se anotó"
+msgstr "The last thing recorded"
+
+msgid "Ninguno en los últimos 30 días"
+msgstr "None in the last 30 days"
+
+#, python-brace-format
+msgid ""
+"La batería y el disco se anotan una vez al día, cuando abres Diagnóstico. "
+"Desde el {fecha}."
+msgstr ""
+"Battery and disk are recorded once a day, when you open Diagnostics. Since "
+"{fecha}."
+
+msgid "¿Reemplazar lo guardado?"
+msgstr "Replace what you saved?"
+
+#, python-brace-format
+msgid ""
+"Se pierde lo que guardaste el {fecha}. Hazlo solo si ahora la PC va bien."
+msgstr ""
+"You will lose what you saved on {fecha}. Do it only if the PC works well now."
+
+msgid "Cancelar"
+msgstr "Cancel"
+
+msgid "Reemplazar"
+msgstr "Replace"
+
+msgid ""
+"Guarda cómo está tu PC hoy, si va bien. El día que falle, aquí verás qué es "
+"distinto: programas, servicios y piezas. Se queda en tu PC."
+msgstr ""
+"Save how your PC is today, if it works well. The day it fails, you will see "
+"here what is different: programs, services and devices. It stays on your PC."
+
+msgid "Guardar cómo está hoy"
+msgstr "Save how it is today"
+
 msgid "Qué pasó"
 msgstr "What happened"
 
@@ -594,6 +879,24 @@ msgstr "and {veces} before that"
 msgid "Se cerró {veces}"
 msgstr "It crashed {veces}"
 
+msgid "Qué cambió antes"
+msgstr "What changed before"
+
+msgid "Buscando…"
+msgstr "Searching…"
+
+#, python-brace-format
+msgid ""
+"En los 3 días antes del primer cierre: {cambios}. No siempre es la causa."
+msgstr ""
+"In the 3 days before the first crash: {cambios}. It is not always the cause."
+
+msgid "Nada en los 3 días antes del primer cierre"
+msgstr "Nothing in the 3 days before the first crash"
+
+msgid "No viene de un paquete del sistema"
+msgstr "It does not come from a system package"
+
 msgid "Detalles técnicos"
 msgstr "Technical details"
 
@@ -602,12 +905,6 @@ msgstr "File"
 
 msgid "Paquete"
 msgstr "Package"
-
-msgid "Buscando…"
-msgstr "Searching…"
-
-msgid "No viene de un paquete del sistema"
-msgstr "It does not come from a system package"
 
 msgid "¿Qué quieres incluir?"
 msgstr "What do you want to include?"
@@ -621,6 +918,22 @@ msgstr ""
 
 msgid "Ver informe"
 msgstr "See report"
+
+msgid "Resumen en código QR"
+msgstr "Summary as a QR code"
+
+msgid "Texto del código"
+msgstr "Code text"
+
+msgid "Escanéalo con la cámara del celular. No pasa por internet."
+msgstr "Scan it with your phone camera. It does not go through the internet."
+
+msgid "Quien lo escanee ve este texto: borra lo que no quieras compartir"
+msgstr ""
+"Whoever scans it sees this text: delete anything you do not want to share"
+
+msgid "Código QR"
+msgstr "QR code"
 
 msgid "Escribiendo el informe…"
 msgstr "Writing the report…"

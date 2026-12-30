@@ -7,7 +7,7 @@ import unittest
 from collections import namedtuple
 from unittest import mock
 
-from churros_diagnostico import actividad, componentes, datos, informe, problemas
+from churros_diagnostico import actividad, apagones, componentes, datos, informe, problemas
 from churros_diagnostico.datos import NoSePudo
 
 Disco = namedtuple('Disco', 'total used free')
@@ -107,8 +107,9 @@ class Problemas(unittest.TestCase):
 
 
     def test_sin_permiso_no_dice_que_todo_esta_bien(self):
-        with mock.patch.object(datos, 'correr', return_value=''):
-            for f in (problemas.memoria_agotada, problemas.apagones, informe._diario):
+        with mock.patch.object(datos, 'correr', return_value=''), \
+                mock.patch.object(apagones, 'correr', side_effect=AssertionError):
+            for f in (problemas.memoria_agotada, problemas.apagones_de_golpe, informe._diario):
                 with self.subTest(f.__name__), self.assertRaises(NoSePudo):
                     f()
 
@@ -134,14 +135,16 @@ class Problemas(unittest.TestCase):
         t = int(problemas.time.time() * 1e6)
         dia = int(86400e6)
         arranques = json.dumps([
-            {'index': -3, 'boot_id': 'viejo', 'last_entry': t - 90 * dia}, {'index': -2, 'boot_id': 'golpe', 'last_entry': t - 2 * dia},
-            {'index': -1, 'boot_id': 'limpio', 'last_entry': t - dia}, {'index': 0, 'boot_id': 'ahora', 'last_entry': t}])
-        with mock.patch.object(problemas, 'pedir_diario'):
-            with mock.patch.object(problemas, 'correr', side_effect=[arranques, 'limpio\n']):
-                p, = problemas.apagones()
-            with mock.patch.object(problemas, 'correr', side_effect=[arranques, 'limpio\ngolpe\n']):
-                self.assertEqual(problemas.apagones(), [])
-        self.assertIn('una vez', p.titulo)
+            {'index': i, 'boot_id': b, 'last_entry': t - hace * dia}
+            for i, b, hace in ((-3, 'viejo', 90), (-2, 'golpe', 2), (-1, 'limpio', 1), (0, 'ahora', 0))])
+        with mock.patch.object(apagones, 'pedir_diario'):
+            with mock.patch.object(apagones, 'correr', side_effect=[arranques, 'limpio\n']):
+                self.assertEqual([b for b, _ in apagones.golpes()], ['golpe'])
+            with mock.patch.object(apagones, 'correr', side_effect=[arranques, 'limpio\ngolpe\n']):
+                self.assertEqual(apagones.golpes(), [])
+        with mock.patch.object(apagones, 'todos', return_value=[apagones.Apagon(1e9, 'Porque sí.', '', [])] * 2):
+            p, = problemas.apagones_de_golpe()
+        self.assertTrue('2 veces' in p.titulo and 'Porque sí.' in p.consejo)
 
     def test_piezas(self):
         t = componentes.Temperatura
@@ -219,9 +222,10 @@ class Actividad(unittest.TestCase):
 class Informe(unittest.TestCase):
     def test_sin_systemd_sale_igual_y_lo_dice(self):
         with mock.patch.object(datos, 'correr', side_effect=NoSePudo('sin systemd')), \
-                mock.patch.object(informe, 'correr', side_effect=NoSePudo('sin systemd')):
+                mock.patch.object(informe, 'correr', side_effect=NoSePudo('sin systemd')), \
+                mock.patch.object(apagones, 'correr', side_effect=NoSePudo('sin systemd')):
             texto = informe.crear(set(informe.PARTES))
-        self.assertEqual(texto.count('No se pudo leer. sin systemd'), 3)
+        self.assertEqual(texto.count('No se pudo leer. sin systemd'), 4)
         self.assertIn('## Componentes', texto)
 
     def test_la_traza_entra_tapada(self):

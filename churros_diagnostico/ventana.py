@@ -7,9 +7,10 @@ import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, GLib, Graphene, Gtk, Pango  # noqa: E402
 
-from . import APP_ID, actividad, componentes, datos, informe, problemas  # noqa: E402
+from . import (  # noqa: E402
+    APP_ID, actividad, apagones, cambios, comparar, componentes, datos, historial, informe, problemas, qr)
 from .idioma import _  # noqa: E402
 
 CSS = ':root { --accent-bg-color: #EA580C; }'
@@ -56,6 +57,51 @@ def con_flecha(titulo, sub, f):
 
 def cargando(texto):
     return Adw.StatusPage(title=texto, paintable=Adw.SpinnerPaintable())
+
+
+def lista_plegada(titulo, sub, textos):
+    e = Adw.ExpanderRow(title=titulo, subtitle=sub, use_markup=False)
+    for t in textos:
+        e.add_row(fila(t))
+    return e
+
+
+def _rectangulo(s, color, x, y, ancho, alto):
+    s.append_color(color, Graphene.Rect().init(x, y, ancho, alto))
+
+
+class Barras(Gtk.Widget):
+    """Una barra por dato, desde cero, para ver de un vistazo si sube o baja."""
+    def __init__(self, valores):
+        super().__init__(height_request=48, hexpand=True, accessible_role=Gtk.AccessibleRole.PRESENTATION,
+                         margin_top=12, margin_bottom=12, margin_start=12, margin_end=12)
+        self.valores = valores[-40:]
+
+    def do_snapshot(self, s):
+        paso, alto, tope = min(24, self.get_width() / len(self.valores)), self.get_height(), max(self.valores) or 1
+        for i, v in enumerate(self.valores):
+            h = max(1, alto * v / tope)
+            _rectangulo(s, self.get_color(), i * paso, alto - h, paso * 0.7, h)
+
+
+class CuadroQR(Gtk.Widget):
+    def __init__(self):
+        super().__init__(height_request=300, width_request=300, vexpand=True, accessible_role=Gtk.AccessibleRole.IMG)
+        self.update_property([Gtk.AccessibleProperty.LABEL], [_('Código QR con el texto de abajo')])
+        self.matriz = []
+
+    def do_snapshot(self, s):
+        if not self.matriz:
+            return
+        negro, blanco = Gdk.RGBA(0, 0, 0, 1), Gdk.RGBA(1, 1, 1, 1)      # con el tema oscuro no lo leería un celular
+        n = len(self.matriz)
+        lado = min(self.get_width(), self.get_height()) / n      # sin redondear: más grande se lee mejor
+        x0, y0 = (self.get_width() - n * lado) / 2, (self.get_height() - n * lado) / 2
+        _rectangulo(s, blanco, x0, y0, n * lado, n * lado)
+        for y, f in enumerate(self.matriz):
+            for x, lleno in enumerate(f):
+                if lleno:
+                    _rectangulo(s, negro, x0 + x * lado, y0 + y * lado, lado, lado)
 
 
 class Ventana(Adw.ApplicationWindow):
@@ -134,6 +180,11 @@ class Ventana(Adw.ApplicationWindow):
         g = Adw.PreferencesGroup(title=_('Mira más'))
         g.add(con_flecha(_('Qué usa más tu PC'), _('Los programas que gastan más memoria y procesador'),
                          self.abrir_actividad))
+        g.add(con_flecha(_('Qué cambió'), _('Lo que se instaló y lo que empezó a fallar, día por día'),
+                         self.abrir_cambios))
+        g.add(con_flecha(_('Apagones de golpe'), _('Qué pasaba justo antes'), self.abrir_apagones))
+        g.add(con_flecha(_('Cómo ha ido'), _('Batería, disco y arranque con el tiempo'), self.abrir_historial))
+        g.add(con_flecha(_('Comparar con cuando iba bien'), _('Qué es distinto ahora'), self.abrir_comparar))
         g.add(con_flecha(_('Componentes'), _('BIOS, batería, temperaturas, USB y piezas'), self.abrir_componentes))
         p.add(g)
 
@@ -192,6 +243,100 @@ class Ventana(Adw.ApplicationWindow):
             return p
         self._abrir_leyendo(_('Componentes'), componentes.todo, pintar)
 
+    def abrir_cambios(self):
+        def pintar(valor, _otra_vez):
+            dias, faltan = valor
+            p = Adw.PreferencesPage()
+            g = Adw.PreferencesGroup(description=_('Si algo empezó a fallar, mira qué se instaló ese día o poco antes. '
+                                                   'No siempre es la causa.'))
+            for d in dias:
+                partes = d.hechos + ([cambios.cuantos(d.cambios)] if d.cambios else [])
+                g.add(lista_plegada(d.fecha, '\n'.join(partes), informe.resumen_de(d.cambios, 60))
+                      if d.cambios else fila(d.fecha, '\n'.join(partes)))
+            if not dias:
+                g.add(fila(_('Nada en los últimos 30 días')))
+            for x in faltan:
+                g.add(fila(_('No se pudo leer'), x))
+            p.add(g)
+            return p
+        self._abrir_leyendo(_('Qué cambió'), cambios.por_dia, pintar)
+
+    def abrir_apagones(self):
+        def pintar(valor, _otra_vez):
+            p = Adw.PreferencesPage()
+            for a in valor:
+                g = Adw.PreferencesGroup(title=informe.fecha(a.fecha))
+                g.add(fila(a.motivo, a.consejo))
+                g.add(lista_plegada(_('Lo último que se anotó'), '', a.lineas))
+                p.add(g)
+            if not valor:
+                g = Adw.PreferencesGroup()
+                g.add(fila(_('Ninguno en los últimos 30 días'), '', 'emblem-ok-symbolic'))
+                p.add(g)
+            return p
+        self._abrir_leyendo(_('Apagones de golpe'), apagones.todos, pintar)
+
+    def abrir_historial(self):
+        def pintar(valor, _otra_vez):
+            series, desde = valor
+            p = Adw.PreferencesPage()
+            for s in series:
+                g = Adw.PreferencesGroup(title=s.titulo)
+                g.add(fila(s.resumen))
+                if len(s.valores) > 1:
+                    g.add(Adw.PreferencesRow(child=Barras(s.valores), activatable=False, focusable=False))
+                p.add(g)
+            p.add(Adw.PreferencesGroup(description=_(
+                'La batería y el disco se anotan una vez al día, cuando abres Diagnóstico. Desde el {fecha}.').format(
+                    fecha=informe.fecha(desde)[:10])))
+            return p
+        self._abrir_leyendo(_('Cómo ha ido'), historial.series, pintar)
+
+    def abrir_comparar(self):
+        def pintar(valor, otra_vez):
+            p = Adw.PreferencesPage()
+
+            def guardar():
+                def listo(_valor, error):
+                    self.decir(str(error) if error else _('Guardado. Cuando algo falle, compara.'))
+                    otra_vez()
+                en_hilo(comparar.guardar, listo)
+
+            def preguntar():
+                d = Adw.AlertDialog(heading=_('¿Reemplazar lo guardado?'), body=_(
+                    'Se pierde lo que guardaste el {fecha}. Hazlo solo si ahora la PC va bien.').format(
+                        fecha=informe.fecha(valor[0])))
+                d.add_response('no', _('Cancelar'))
+                d.add_response('si', _('Reemplazar'))
+                d.set_response_appearance('si', Adw.ResponseAppearance.DESTRUCTIVE)
+                d.set_close_response('no')
+                d.connect('response', lambda _d, r: r == 'si' and guardar())
+                d.present(self)
+            if not valor:
+                g = Adw.PreferencesGroup(description=_(
+                    'Guarda cómo está tu PC hoy, si va bien. El día que falle, aquí verás qué es distinto: programas, '
+                    'servicios y piezas. Se queda en tu PC.'))
+                g.add(boton(_('Guardar cómo está hoy'), guardar))
+                p.add(g)
+                return p
+            fecha, distinto = valor
+            g = Adw.PreferencesGroup(description=_('Comparado con el {fecha}').format(fecha=informe.fecha(fecha)))
+            for titulo, filas in distinto:
+                e = Adw.ExpanderRow(title=titulo, subtitle=str(len(filas)), use_markup=False)
+                for nombre, que in filas[:60]:
+                    e.add_row(fila(nombre, que))
+                if len(filas) > 60:
+                    e.add_row(fila(_('y {n} más').format(n=len(filas) - 60)))
+                g.add(e)
+            if not distinto:
+                g.add(fila(_('Todo sigue igual.'), '', 'emblem-ok-symbolic'))
+            p.add(g)
+            g = Adw.PreferencesGroup()
+            g.add(boton(_('Guardar cómo está hoy'), preguntar))
+            p.add(g)
+            return p
+        self._abrir_leyendo(_('Comparar con cuando iba bien'), comparar.comparar, pintar)
+
     # ── Un cierre ────────────────────────────────────────────────────────
     def abrir_cierre(self, c):
         p = Adw.PreferencesPage()
@@ -202,13 +347,31 @@ class Ventana(Adw.ApplicationWindow):
             cuando.append(_('y {veces} más').format(veces=datos.veces(len(c.fechas) - 5)))
         g.add(fila(_('Se cerró {veces}').format(veces=datos.veces(len(c.fechas))), '\n'.join(cuando)))
         p.add(g)
+        antes = Adw.ExpanderRow(title=_('Qué cambió antes'), subtitle=_('Buscando…'), use_markup=False)
+
+        def buscar():
+            de = datos.paquete(c.ruta)
+            return de, cambios.antes_de(c.fechas[-1], propio=de)
+
+        def listo(valor, error):
+            if error:
+                antes.set_subtitle(str(error))
+                return
+            de, lista = valor
+            antes.set_subtitle(_('En los 3 días antes del primer cierre: {cambios}. No siempre es la causa.').format(
+                cambios=cambios.cuantos(lista)) if lista else _('Nada en los 3 días antes del primer cierre'))
+            for t in informe.resumen_de(lista):
+                antes.add_row(fila(t))
+            de_quien.set_subtitle(de or _('No viene de un paquete del sistema'))
+        g = Adw.PreferencesGroup()
+        g.add(antes)
+        p.add(g)
         g = Adw.PreferencesGroup()
         tecnico = Adw.ExpanderRow(title=_('Detalles técnicos'), subtitle=c.senal, use_markup=False)
         tecnico.add_row(fila(_('Archivo'), c.ruta or _('desconocido')))
         de_quien = fila(_('Paquete'), _('Buscando…'))
         tecnico.add_row(de_quien)
-        en_hilo(lambda: datos.paquete(c.ruta), lambda valor, error: de_quien.set_subtitle(
-            str(error) if error else valor or _('No viene de un paquete del sistema')))
+        en_hilo(buscar, listo)
         tecnico.add_row(Gtk.Label(
             label=c.mensaje, selectable=True, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, xalign=0,
             css_classes=['monospace', 'caption'], margin_start=12, margin_end=12, margin_top=12, margin_bottom=12))
@@ -231,8 +394,36 @@ class Ventana(Adw.ApplicationWindow):
         p.add(g)
         g = Adw.PreferencesGroup()
         g.add(boton(_('Ver informe'), self.ver_informe))
+        g.add(boton(_('Resumen en código QR'), self.abrir_qr))
         p.add(g)
         self.nav.push(pagina(_('Crear informe'), p))
+
+    def abrir_qr(self):
+        def pintar(valor, _otra_vez):
+            dibujo, aviso = CuadroQR(), Gtk.Label(wrap=True, css_classes=['dim-label'])
+            texto = Gtk.TextView(monospace=True, wrap_mode=Gtk.WrapMode.WORD_CHAR, accepts_tab=False,
+                                 left_margin=12, right_margin=12, top_margin=12, bottom_margin=12)
+            texto.update_property([Gtk.AccessibleProperty.LABEL], [_('Texto del código')])
+
+            def dibujar(b):
+                try:
+                    dibujo.matriz = qr.matriz(b.get_text(b.get_start_iter(), b.get_end_iter(), False))
+                    aviso.set_label(_('Escanéalo con la cámara del celular. No pasa por internet.'))
+                except datos.NoSePudo as e:
+                    dibujo.matriz = []      # mejor ninguno que uno con el texto de antes
+                    aviso.set_label(str(e))
+                dibujo.queue_draw()
+            texto.get_buffer().connect('changed', dibujar)
+            texto.get_buffer().set_text(valor)
+            self.texto_qr, self.dibujo_qr = texto, dibujo
+            caja = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            caja.append(Adw.Banner(title=_('Quien lo escanee ve este texto: borra lo que no quieras compartir'),
+                                   revealed=True))
+            caja.append(dibujo)
+            caja.append(aviso)
+            caja.append(Gtk.ScrolledWindow(child=texto, min_content_height=160))
+            return caja
+        self._abrir_leyendo(_('Código QR'), informe.resumen, pintar)
 
     def ver_informe(self):
         partes = {k for k, f in self.partes.items() if f.get_active()}

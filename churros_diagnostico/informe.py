@@ -1,7 +1,7 @@
 """Arma el informe para pedir ayuda. No lo manda a ningún lado: solo devuelve el texto."""
 import time
 
-from . import VERSION, componentes, datos
+from . import VERSION, apagones, cambios, componentes, datos, problemas, qr
 from .datos import NoSePudo, correr
 from .idioma import _
 from .tapar import tapar
@@ -11,6 +11,8 @@ PARTES = {
     'equipo': (_('Tu PC'), _('Modelo, procesador, gráfica, memoria y disco'), True),
     'servicios': (_('Servicios que fallaron'), _('Con sus últimos mensajes'), True),
     'cierres': (_('Programas que se cerraron solos'), _('En los últimos 30 días'), True),
+    'apagones': (_('Apagones de golpe'), _('Cuándo y qué pasaba, sin los mensajes'), True),
+    'cambios': (_('Qué cambió'), _('Lo que se instaló o actualizó en las últimas dos semanas'), False),
     'componentes': (_('Componentes'), _('BIOS, batería, temperaturas, USB y piezas con su controlador'), False),
     'diario': (_('Errores del sistema'), _('Puede mencionar archivos, programas o páginas que usas'), False),
 }
@@ -60,6 +62,33 @@ def _cierres():
     return lineas
 
 
+def _apagones():
+    return [f'- {fecha(a.fecha)}: {a.motivo}' for a in apagones.todos()]
+
+
+def resumen_de(lista, cuantos=20):
+    """['firefox 140 (actualizado)', …, 'y 12 más']"""
+    salida = [f'{c.paquete} {c.version} ({c.accion})' for c in lista[:cuantos]]
+    return salida + ([_('y {n} más').format(n=len(lista) - cuantos)] if len(lista) > cuantos else [])
+
+
+def _cambios():
+    dias, faltan = cambios.por_dia(14)
+    return [*(f'- {d.fecha}: ' + '; '.join(d.hechos + resumen_de(d.cambios)) for d in dias),
+            *(f'- {x}' for x in faltan)]
+
+
+def resumen():
+    """Lo esencial, corto para que quepa en un código QR. También va tapado."""
+    encontrados, _no_revisado = problemas.revisar()     # van primero: si no cabe todo, se corta lo de abajo
+    lineas = [f'- {p.titulo}' for p in encontrados] or [_('No encontré problemas')]
+    lineas += [f'{k}: {v}' for k, v in datos.sistema() + datos.equipo()]
+    texto = tapar('\n'.join(lineas))
+    if len(texto.encode()) > qr.LIMITE:
+        texto = texto.encode()[:qr.LIMITE - 3].decode(errors='ignore') + '…'
+    return texto
+
+
 def _componentes():
     return [x for titulo, filas in componentes.todo()
             for x in (f'### {titulo}', *(f'- {k}: {v}' if v else f'- {k}' for k, v in filas))]
@@ -73,7 +102,8 @@ def _diario():
 
 def crear(partes):
     armar = {'equipo': lambda: [f'- {k}: {v}' for k, v in datos.equipo()],
-             'servicios': _servicios, 'cierres': _cierres, 'componentes': _componentes, 'diario': _diario}
+             'servicios': _servicios, 'cierres': _cierres,
+             'apagones': _apagones, 'cambios': _cambios, 'componentes': _componentes, 'diario': _diario}
     lineas = ['## ' + _('Sistema'), *(f'- {k}: {v}' for k, v in datos.sistema())]
     for parte in PARTES:
         if parte not in partes:

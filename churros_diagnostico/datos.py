@@ -1,4 +1,4 @@
-"""Lee el sistema. Solo lee: no cambia nada, no pide contraseña y no usa internet."""
+"""Lee el sistema. No cambia nada, no pide contraseña y no usa internet."""
 import glob
 import json
 import os
@@ -88,7 +88,7 @@ def se_registran_cierres():
     return 'systemd-coredump' in patron and os.path.exists(patron.lstrip('|').split()[0])
 
 
-def _texto(v):
+def texto_del_diario(v):
     """El diario da listas de bytes si hay caracteres raros, y listas de textos si el campo se repite."""
     if isinstance(v, list):
         return bytes(v).decode(errors='replace') if v and isinstance(v[0], int) else str(v[0]) if v else ''
@@ -99,14 +99,15 @@ def agrupar(lineas):
     grupos = {}
     for linea in lineas:
         d = json.loads(linea)
-        ruta = _texto(d.get('COREDUMP_EXE'))
-        nombre, comando = os.path.basename(ruta), _texto(d.get('COREDUMP_COMM'))
+        ruta = texto_del_diario(d.get('COREDUMP_EXE'))
+        nombre, comando = os.path.basename(ruta), texto_del_diario(d.get('COREDUMP_COMM'))
         if comando and (not nombre or INTERPRETES.match(nombre)):
             nombre = comando
         nombre = nombre or _('desconocido')
-        fecha = int(_texto(d.get('COREDUMP_TIMESTAMP')) or d['__REALTIME_TIMESTAMP']) / 1e6
+        fecha = int(texto_del_diario(d.get('COREDUMP_TIMESTAMP')) or d['__REALTIME_TIMESTAMP']) / 1e6
         grupos.setdefault((ruta, nombre), Cierre(
-            nombre, ruta, _texto(d.get('COREDUMP_SIGNAL_NAME')), [], _texto(d.get('MESSAGE')))).fechas.append(fecha)
+            nombre, ruta, texto_del_diario(d.get('COREDUMP_SIGNAL_NAME')), [],
+            texto_del_diario(d.get('MESSAGE')))).fechas.append(fecha)
     return list(grupos.values())
 
 

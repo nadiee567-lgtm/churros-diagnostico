@@ -15,19 +15,26 @@ def main():
     comando('cierres', 'crashes', _('programas que se cerraron solos'))
     comando('actividad', 'activity', _('qué programas usan más memoria y procesador'))
     comando('componentes', 'hardware', _('BIOS, batería, temperaturas, USB y piezas'))
+    comando('apagones', 'shutdowns', _('las veces que la PC se apagó de golpe y por qué'))
+    comando('cambios', 'changes', _('qué se instaló y qué empezó a fallar, día por día'))
+    comando('historial', 'history', _('cómo han ido la batería, el disco y el arranque'))
+    c = comando('comparar', 'compare', _('qué es distinto de cuando la PC iba bien'))
+    c.add_argument('--guardar', '--save', action='store_true', help=_('guarda cómo está hoy, para comparar después'))
+    comando('qr', 'qrcode', _('un resumen en código QR, para pasarlo al celular sin internet'))
     i = comando('informe', 'report', _('escribe el informe para pedir ayuda, sin mandarlo'))
     i.add_argument('--componentes', '--hardware', action='store_true', help=_('agrega BIOS, batería, USB y piezas'))
+    i.add_argument('--cambios', '--changes', action='store_true', help=_('agrega lo que se instaló o actualizó'))
     i.add_argument('--diario', '--log', action='store_true', help=_('agrega los errores del sistema'))
     a = p.parse_args()
     if not a.orden:
         from .ventana import principal
         return principal()
 
-    from . import actividad, componentes, datos, informe, problemas
+    from . import actividad, apagones, cambios, comparar, componentes, datos, historial, informe, problemas, qr
     try:
         if a.orden == 'informe':
             partes = {k for k, (_t, _e, marcada) in informe.PARTES.items() if marcada}
-            print(informe.crear(partes | {k for k in ('componentes', 'diario') if getattr(a, k)}), end='')
+            print(informe.crear(partes | {k for k in ('cambios', 'componentes', 'diario') if getattr(a, k)}), end='')
             print(_('Léelo antes de compartirlo: puede quedar algo personal.'), file=sys.stderr)
         elif a.orden == 'cierres':
             for c in datos.cierres():
@@ -37,6 +44,34 @@ def main():
         elif a.orden == 'componentes':
             for titulo, filas in componentes.todo():
                 print(titulo, *(f'  {k}: {v}' if v else f'  {k}' for k, v in filas), sep='\n')
+        elif a.orden == 'apagones':
+            for x in apagones.todos():
+                print(f'{informe.fecha(x.fecha)}  {x.motivo} {x.consejo}')
+        elif a.orden == 'cambios':
+            dias, faltan = cambios.por_dia()
+            for d in dias:
+                print(d.fecha, *(f'  ! {x}' for x in d.hechos), *(f'  {x}' for x in informe.resumen_de(d.cambios)),
+                      sep='\n')
+            print(*faltan, sep='\n', end='\n' if faltan else '', file=sys.stderr)
+        elif a.orden == 'historial':
+            for s in historial.series()[0]:
+                print(f'{s.titulo}: {s.resumen}')
+        elif a.orden == 'comparar':
+            if a.guardar:
+                comparar.guardar()
+                print(_('Guardado. Cuando algo falle, compara.'))
+            elif not (r := comparar.comparar()):
+                print(_('Todavía no guardas cómo está la PC cuando va bien. Usa: comparar --guardar'), file=sys.stderr)
+                return 2
+            else:
+                print(_('Comparado con el {fecha}').format(fecha=informe.fecha(r[0])))
+                for titulo, filas in r[1]:
+                    print(titulo, *(f'  {k}: {v}' for k, v in filas), sep='\n')
+                if not r[1]:
+                    print(_('Todo sigue igual.'))
+        elif a.orden == 'qr':
+            texto = informe.resumen()
+            print(texto, qr.para_terminal(texto), sep='\n\n')
         elif a.orden == 'actividad':
             memoria, procesador = actividad.medir()
             print(_('Memoria'), *(f'  {datos.tamano(v):>8}  {k}' for k, v in memoria), sep='\n')

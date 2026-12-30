@@ -54,7 +54,7 @@ def usb():
         ids = f'{leer(f"{d}/idVendor")}:{leer(f"{d}/idProduct")}'
         if ids == ':' or leer(f'{d}/bDeviceClass') == '09':
             continue        # es una parte de otro aparato, o un concentrador
-        nombre = f'{leer(f"{d}/manufacturer")} {leer(f"{d}/product")}'.strip() or nombres.get(ids) or _('Sin nombre')
+        nombre = f'{leer(f"{d}/manufacturer")} {leer(f"{d}/product")}'.strip() or nombres.get(ids, '').strip() or _('Sin nombre')
         usados = {os.path.basename(os.path.realpath(x)) for x in glob.glob(f'{d}:*/driver')}
         piezas.append(Pieza(nombre, 'USB', ', '.join(sorted(usados)), ids, False))
     return piezas

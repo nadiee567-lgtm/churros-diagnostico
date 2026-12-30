@@ -10,7 +10,7 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Adw, Gio, GLib, Graphene, Gtk
 
-from churros_diagnostico import datos, informe, problemas
+from churros_diagnostico import apagones, cambios, comparar, datos, historial, informe, problemas, qr
 from churros_diagnostico import ventana as v
 
 CAPTURAS = os.environ.get('CAPTURAS')
@@ -104,12 +104,16 @@ class Ventana(unittest.TestCase):
 
     def test_cierre_con_su_causa(self):
         self.abrir(cierres=[CIERRE])
+        p = mock.patch.object(cambios, 'antes_de', return_value=[cambios.Cambio(1.8e9, 'actualizado', 'mesa', '26')])
+        p.start()
+        self.addCleanup(p.stop)
         self.fila('showtime').emit('activated')
         self.assertTrue(hasta(lambda: self.w.nav.get_visible_page().get_title() == 'showtime'))
         self.foto('cierre')
         self.assertIn(datos.causa(CIERRE), self.textos())
         self.assertTrue(any('y 2 veces más' in t for t in self.textos()))
         self.assertTrue(hasta(lambda: 'Buscando…' not in self.textos()))
+        self.assertIn('mesa 26 (actualizado)', self.textos())
 
     def test_actividad_y_componentes(self):
         self.abrir()
@@ -127,6 +131,82 @@ class Ventana(unittest.TestCase):
         ancho = self.w.nav.get_visible_page().measure(Gtk.Orientation.HORIZONTAL, -1).minimum
         self.assertLessEqual(ancho, 360)
 
+    def ir(self, titulo, espera):
+        self.fila(titulo).emit('activated')
+        self.assertTrue(hasta(lambda: espera in self.textos()), (titulo, espera, self.textos()))
+        ancho = self.w.nav.get_visible_page().measure(Gtk.Orientation.HORIZONTAL, -1).minimum
+        self.assertLessEqual(ancho, 360)
+
+    def volver(self):
+        self.w.nav.pop()
+        self.assertTrue(hasta(lambda: 'Componentes' in self.textos()))
+
+    def test_cambios_apagones_e_historial(self):
+        cosas = [cambios.Cambio(1.8e9, 'actualizado', f'p{i}', '1') for i in range(70)]
+        self.abrir()
+        with mock.patch.object(cambios, 'por_dia', return_value=(
+                [cambios.Dia('2026-12-24', ['La PC se apagó de golpe'], cosas),
+                 cambios.Dia('2026-12-20', ['vlc se cerró 2 veces'], [])], ['sin permiso'])):
+            self.ir('Qué cambió', '2026-12-24')
+        self.foto('cambios')
+        self.assertIn('La PC se apagó de golpe\n70 paquetes cambiaron', self.textos())
+        self.assertIn('y 10 más', self.textos())
+        self.assertIn('sin permiso', self.textos())
+        self.volver()
+        with mock.patch.object(apagones, 'todos', return_value=[
+                apagones.Apagon(1.8e9, 'Estaba <suspendida>', 'Apágala', ['19:21 kernel: PM: suspend entry'])]):
+            self.ir('Apagones de golpe', 'Estaba <suspendida>')
+        self.foto('apagones')
+        self.volver()
+        with mock.patch.object(historial, 'series', return_value=([
+                historial.Serie('Batería', 'Conserva 88 %', [95, 93, 90, 88]), historial.Serie('Nada', 'x', []),
+                historial.Serie('Ceros', 'y', [0, 0])], 1.8e9)):
+            self.ir('Cómo ha ido', 'Conserva 88 %')
+        self.foto('historial')
+        self.assertEqual(len(dentro(self.w.nav.get_visible_page(), v.Barras)), 2)
+
+    def test_comparar(self):
+        self.abrir()
+        guardados = []
+        with mock.patch.object(comparar, 'comparar', return_value=None), \
+                mock.patch.object(comparar, 'guardar', lambda: guardados.append(1)):
+            self.ir('Comparar con cuando iba bien', 'Guardar cómo está hoy')
+            self.fila('Guardar cómo está hoy').emit('activated')
+            self.assertTrue(hasta(lambda: guardados and 'Guardar cómo está hoy' in self.textos()))
+        self.volver()
+        with mock.patch.object(comparar, 'comparar', return_value=(1.8e9, [('Piezas', [('Ratón', 'Ya no está')])])), \
+                mock.patch.object(comparar, 'guardar', lambda: guardados.append(2)):
+            self.ir('Comparar con cuando iba bien', 'Ratón')
+            self.foto('comparar')
+            self.fila('Guardar cómo está hoy').emit('activated')
+            self.assertTrue(hasta(self.w.get_visible_dialog))
+            self.foto('reemplazar')
+            self.assertEqual(guardados, [1])        # sin confirmar no se reemplaza
+            d = self.w.get_visible_dialog()
+            d.emit('response', 'no')
+            self.assertEqual(guardados, [1])
+            d.emit('response', 'si')
+            self.assertTrue(hasta(lambda: guardados == [1, 2]))
+            d.force_close()
+
+    def test_qr_sigue_al_texto(self):
+        try:
+            qr._biblioteca()
+        except datos.NoSePudo as e:
+            self.skipTest(str(e))
+        self.abrir()
+        with mock.patch.object(informe, 'resumen', return_value='Sistema: ChurrOS ñ\n- Falta reiniciar'):
+            self.w.abrir_informe()
+            self.fila('Resumen en código QR').emit('activated')
+            self.assertTrue(hasta(lambda: hasattr(self.w, 'texto_qr')))
+        self.foto('qr')
+        primero = self.w.dibujo_qr.matriz
+        self.assertEqual(primero, qr.matriz('Sistema: ChurrOS ñ\n- Falta reiniciar'))
+        self.w.texto_qr.get_buffer().set_text('otra cosa')
+        self.assertEqual(self.w.dibujo_qr.matriz, qr.matriz('otra cosa'))
+        self.w.texto_qr.get_buffer().set_text('x' * 9999)
+        self.assertEqual(self.w.dibujo_qr.matriz, [])
+
     def test_informe_se_elige_se_edita_y_se_guarda(self):
         self.abrir()
         self.w.abrir_informe()
@@ -135,7 +215,7 @@ class Ventana(unittest.TestCase):
         self.w.partes['cierres'].set_active(False)
         self.fila('Ver informe').emit('activated')
         self.assertTrue(hasta(lambda: hasattr(self.w, 'texto')))
-        self.assertEqual(self.w._contenido(), 'partes: equipo servicios')
+        self.assertEqual(self.w._contenido(), 'partes: apagones equipo servicios')
         self.foto('informe')
         ancho = self.w.nav.get_visible_page().measure(Gtk.Orientation.HORIZONTAL, -1).minimum
         self.assertLessEqual(ancho, 360)
