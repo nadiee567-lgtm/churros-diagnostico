@@ -85,7 +85,8 @@ def veces(n):
 def se_registran_cierres():
     """Debian no instala systemd-coredump de fábrica: sin él, la lista vacía no quiere decir nada."""
     patron = leer('/proc/sys/kernel/core_pattern')
-    return 'systemd-coredump' in patron and os.path.exists(patron.lstrip('|').split()[0])
+    # Un programa (|/usr/lib/systemd/systemd-coredump) o, visto en systemd 262, @@/run/systemd/coredumpd/kernel
+    return bool(re.search('systemd[-/]coredump', patron)) and os.path.exists(patron.lstrip('|@').split()[0])
 
 
 def texto_del_diario(v):

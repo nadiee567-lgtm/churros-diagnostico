@@ -46,7 +46,8 @@ class Datos(unittest.TestCase):
 
     def test_registro_de_cierres(self):
         for patron, hay, espera in (('|/usr/lib/systemd/systemd-coredump %P', True, True),
-                                    ('|/usr/lib/systemd/systemd-coredump %P', False, False), ('core', True, False)):
+                                    ('|/usr/lib/systemd/systemd-coredump %P', False, False), ('core', True, False),
+                                    ('@@/run/systemd/coredumpd/kernel', True, True)):
             with mock.patch.object(datos, 'leer', return_value=patron), \
                     mock.patch.object(datos.os.path, 'exists', return_value=hay):
                 self.assertIs(datos.se_registran_cierres(), espera)
