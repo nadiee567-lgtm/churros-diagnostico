@@ -744,8 +744,21 @@ msgstr "QR code with the text below"
 msgid "Diagnóstico"
 msgstr "Diagnostics"
 
+msgid ""
+"Hecho para ChurrOS. Puedes usarlo, compartirlo y cambiarlo, pero conserva "
+"los créditos y la licencia GPL 3."
+msgstr ""
+"Made for ChurrOS. You may use, share and change it, but keep the credits and "
+"the GPL 3 license."
+
+msgid "Código fuente"
+msgstr "Source code"
+
 msgid "Revisar otra vez"
 msgstr "Check again"
+
+msgid "Acerca de"
+msgstr "About"
 
 msgid "Crear informe"
 msgstr "Create report"

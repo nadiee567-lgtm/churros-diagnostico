@@ -10,7 +10,7 @@ gi.require_version('Adw', '1')
 from gi.repository import Adw, Gdk, Gio, GLib, Graphene, Gtk, Pango  # noqa: E402
 
 from . import (  # noqa: E402
-    APP_ID, actividad, apagones, cambios, comparar, componentes, datos, historial, informe, problemas, qr)
+    APP_ID, VERSION, actividad, apagones, cambios, comparar, componentes, datos, historial, informe, problemas, qr)
 from .idioma import _  # noqa: E402
 
 CSS = ':root { --accent-bg-color: #EA580C; }'
@@ -104,6 +104,16 @@ class CuadroQR(Gtk.Widget):
                     _rectangulo(s, negro, x0 + x * lado, y0 + y * lado, lado, lado)
 
 
+def acerca(ventana):
+    d = Adw.AboutDialog(
+        application_name=_('Diagnóstico'), application_icon='utilities-system-monitor-symbolic', version=VERSION,
+        developer_name='nadiee567', website='https://churroslinux.org', copyright='© 2026 nadiee567',
+        license_type=Gtk.License.GPL_3_0_ONLY,
+        comments=_('Hecho para ChurrOS. Puedes usarlo, compartirlo y cambiarlo, pero conserva los créditos y la licencia GPL 3.'))
+    d.add_link(_('Código fuente'), 'https://github.com/nadiee567-lgtm/churros-diagnostico')
+    d.present(ventana)
+
+
 class Ventana(Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title=_('Diagnóstico'), default_width=640, default_height=720,
@@ -113,6 +123,9 @@ class Ventana(Adw.ApplicationWindow):
         self.otra_vez = Gtk.Button(icon_name='view-refresh-symbolic', tooltip_text=_('Revisar otra vez'))
         self.otra_vez.connect('clicked', lambda _b: self.revisar())
         cabeza.pack_start(self.otra_vez)
+        self.b_acerca = Gtk.Button(icon_name='dialog-information-symbolic', tooltip_text=_('Acerca de'))
+        self.b_acerca.connect('clicked', lambda _b: acerca(self))
+        cabeza.pack_start(self.b_acerca)
         b = Gtk.Button(label=_('Crear informe'), css_classes=['suggested-action'])
         b.connect('clicked', lambda _b: self.abrir_informe())
         cabeza.pack_end(b)

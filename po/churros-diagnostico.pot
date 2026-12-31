@@ -719,7 +719,18 @@ msgstr ""
 msgid "Diagnóstico"
 msgstr ""
 
+msgid ""
+"Hecho para ChurrOS. Puedes usarlo, compartirlo y cambiarlo, pero conserva "
+"los créditos y la licencia GPL 3."
+msgstr ""
+
+msgid "Código fuente"
+msgstr ""
+
 msgid "Revisar otra vez"
+msgstr ""
+
+msgid "Acerca de"
 msgstr ""
 
 msgid "Crear informe"

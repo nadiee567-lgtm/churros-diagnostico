@@ -10,7 +10,7 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Adw, Gio, GLib, Graphene, Gtk
 
-from churros_diagnostico import apagones, cambios, comparar, datos, historial, informe, problemas, qr
+from churros_diagnostico import VERSION, apagones, cambios, comparar, datos, historial, informe, problemas, qr
 from churros_diagnostico import ventana as v
 
 CAPTURAS = os.environ.get('CAPTURAS')
@@ -233,3 +233,12 @@ class Ventana(unittest.TestCase):
             self.addCleanup(w.destroy)
             self.assertTrue(hasta(lambda: w.hueco.get_child().get_title() == 'No se pudo revisar'))
         self.assertTrue(w.otra_vez.get_sensitive())
+
+    def test_acerca_de(self):
+        self.abrir()
+        self.w.b_acerca.emit('clicked')
+        self.assertTrue(hasta(self.w.get_visible_dialog))
+        d = self.w.get_visible_dialog()
+        self.assertEqual((d.get_license_type(), d.get_website(), d.get_version()),
+                         (Gtk.License.GPL_3_0_ONLY, 'https://churroslinux.org', VERSION))
+        self.foto('acerca')

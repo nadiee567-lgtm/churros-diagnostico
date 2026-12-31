@@ -96,3 +96,10 @@ Lo que no pudo revisar aparece aparte: nunca lo cuenta como bueno.
 ```sh
 /usr/bin/python3 -m unittest discover -s tests -t .
 ```
+
+## Licencia
+
+[GPL-3.0-only](LICENSE), la misma que ChurrOS. © 2026 nadiee567.
+
+Puedes usarlo, compartirlo y cambiarlo. Si lo distribuyes, conserva los créditos y esta licencia, di qué cambiaste y
+entrega el código.

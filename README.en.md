@@ -78,3 +78,10 @@ Anything it could not check is listed separately: it never counts as good.
 ```sh
 /usr/bin/python3 -m unittest discover -s tests -t .
 ```
+
+## License
+
+[GPL-3.0-only](LICENSE), the same as ChurrOS. © 2026 nadiee567.
+
+You may use, share and change it. If you distribute it, keep the credits and this license, say what you changed and
+provide the source code.
