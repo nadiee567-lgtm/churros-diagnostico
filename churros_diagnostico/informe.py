@@ -81,8 +81,9 @@ def _cambios():
 
 def resumen():
     """Lo esencial, corto para que quepa en un código QR. También va tapado."""
-    encontrados, _no_revisado = problemas.revisar()     # van primero: si no cabe todo, se corta lo de abajo
-    lineas = [f'- {p.titulo}' for p in encontrados] or [_('No encontré problemas')]
+    encontrados, no_revisado = problemas.revisar()     # van primero: si no cabe todo, se corta lo de abajo
+    lineas = [f'- {p.titulo}' for p in encontrados] or [
+        _('No encontré problemas') + ('. ' + _('En lo que pude revisar.') if no_revisado else '')]
     lineas += [f'{k}: {v}' for k, v in datos.sistema() + datos.equipo()]
     texto = tapar('\n'.join(lineas))
     if len(texto.encode()) > qr.LIMITE:

@@ -2,11 +2,27 @@
 import unittest
 from unittest import mock
 
-from churros_diagnostico import actividad, apagones, cambios, comparar, componentes, datos, informe, problemas, ventana
+from churros_diagnostico import actividad, apagones, cambios, comparar, componentes, datos, informe, problemas, tapar, ventana
 from churros_diagnostico.datos import NoSePudo
 
 
 class Revision(unittest.TestCase):
+    def test_el_resumen_dice_si_falto_revisar(self):
+        for no_revisado, dice in (([('Salud del disco', 'Falta busctl')], True), ([], False)):
+            with mock.patch.object(informe.problemas, 'revisar', return_value=([], no_revisado)):
+                self.assertEqual('En lo que pude revisar.' in informe.resumen(), dice)
+
+    def test_galletas_y_nombre_de_la_red(self):
+        for texto in ('Cookie: tema=oscuro; PHPSESSID=Casa de Ana', 'Set-Cookie: a="1"; id=Casa de Ana; Path=/',
+                      "Config: added 'ssid' value 'Casa de Ana'", '{"ssid": "Casa de Ana"}',
+                      "(wlan0): Activation: starting connection 'Casa de Ana' (uuid)",
+                      "Activation: (wifi) access point 'Casa de Ana' has security",
+                      'Connected to wireless network "Casa de Ana"',
+                      'audit: op="connection-activate" uuid="x" name="Casa de Ana" pid=1',
+                      "policy: set 'Casa de Ana' (wlan0) as default for IPv4 routing and DNS"):
+            with self.subTest(texto):
+                self.assertNotIn('Casa', tapar.tapar(texto, []))
+
     def test_paquete_sin_arquitectura(self):
         # «Qué cambió antes» compara este nombre con los de cambios.py, que no la llevan.
         with mock.patch.object(datos.shutil, 'which', return_value='/x'), \

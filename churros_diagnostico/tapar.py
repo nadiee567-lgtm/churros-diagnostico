@@ -33,9 +33,15 @@ REGLAS = [(re.compile(p, re.I | re.X | re.S), por) for p, por in [
     (r'(?<![0-9a-f:])(?:[0-9a-f]{2}[:_-]){5,}[0-9a-f]{2}(?![0-9a-f:])', '[mac]'),
     (r'\b[0-9a-f]{32,}\b', '[id]'),
     (r'\b((?:serial(?:\ ?number)?|n[uú]mero\ de\ serie|s/n)\s*[:=]\s*)\S+', r'\1[id]'),
-    (r'\b(e?ssid\s*[:=]?\s*)(?:"[^"\n]*"|\'[^\'\n]*\'|[^\s,;]+)', r'\1[red]'),
+    # NetworkManager: added 'ssid' value 'MiRed'; starting connection 'MiRed'
+    (r'\b(e?ssid(?:["\']\s+value\b|["\'])?\s*[:=]?\s*)(?:"[^"\n]*"|\'[^\'\n]*\'|[^\s,;]+)', r'\1[red]'),
+    (r'\b((?:connection|access\ point|wireless\ network)\s+)(?:"[^"\n]*"|\'[^\'\n]*\')', r'\1[red]'),
+    (r'(\bop="connection-[\w-]+"[^\n]*?\sname=)"[^"\n]*"', r'\1[red]'),
+    (r'(\bpolicy:\s+set\s+)\'[^\'\n]*\'', r'\1[red]'),
     (rf'(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.(?!(?:{"|".join(UNIDADES)})\b)[a-z]{{2,}}\b', '[correo]'),
-    (r'(\bauthorization["\']?\s*[=:]\s*["\']?)[^\n"\']+', r'\1[clave]'),        # va al final: se lleva el resto de la línea
+    # Van al final: se llevan el resto de la línea.
+    (r'(\bauthorization["\']?\s*[=:]\s*["\']?)[^\n"\']+', r'\1[clave]'),
+    (r'(\bcookie["\']?\s*:\s*)[^\n]+', r'\1[clave]'),
 ]]
 # Primero IPv6: algunas llevan una IPv4 al final.
 IPS = [re.compile(r'(?<![\w.:])[0-9A-Fa-f]{0,4}(?::[0-9A-Fa-f]{0,4}){2,7}(?:(?:\.\d{1,3}){3})?(?![\w:])'),
