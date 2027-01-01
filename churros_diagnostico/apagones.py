@@ -17,9 +17,9 @@ PISTAS = [(re.compile(p, re.I), motivo, consejo) for p, motivo, consejo in [
      _('Destapa las rejillas, quita el polvo y no la uses sobre la cama.')),
     (r'GPU HANG|amdgpu.*timeout|NVRM: Xid', _('Se trabó la gráfica.'),
      _('Actualiza el sistema. Si sigue, crea un informe y repórtalo.')),
-    (r'I/O error|EXT4-fs error|BTRFS.*(error|corrupt)|nvme.*(timeout|controller is down)', _('Falló el disco.'),
+    (r'I/O error|EXT4-fs error|BTRFS.*(error|corrupt)|nvme.*(timeout(?! set to)|controller is down)', _('Falló el disco.'),
      _('Copia ya tus archivos importantes a otro lado. Luego revisa o cambia el disco.')),
-    (r'Kernel panic|\bOops\b|BUG:|soft lockup|hard lockup', _('Se trabó el sistema.'),
+    (r'Kernel panic|\bOops\b|(?-i:\bBUG:)|soft lockup|hard lockup', _('Se trabó el sistema.'),
      _('Actualiza el sistema. Si sigue, crea un informe y repórtalo.')),
 ]]
 DORMIR = re.compile(r'PM: (?:suspend|hibernation:? .*) (entry|exit)')

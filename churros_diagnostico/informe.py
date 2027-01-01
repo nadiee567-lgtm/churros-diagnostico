@@ -28,7 +28,8 @@ def cuantas(c):
 
 def _bloque(texto):
     # GitHub no acepta más de 65 536 caracteres, y una sola línea del diario puede traer miles.
-    lineas = [x if len(x) <= 300 else x[:300] + '…' for x in texto.strip().replace('```', "'''").splitlines()]
+    # Se tapa antes de cortar: media clave ya no parece una clave.
+    lineas = [x if len(x) <= 300 else x[:300] + '…' for x in tapar(texto.strip()).replace('```', "'''").splitlines()]
     return ['```', *(lineas or [_('(vacío, o tu usuario no puede leerlo)')]), '```']
 
 

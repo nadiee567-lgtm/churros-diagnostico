@@ -35,6 +35,13 @@ SECRETOS = [    # (texto, lo que no debe quedar)
     ('disk 0a1b2c3d-1111-2222-3333-0123456789ab', '0a1b2c3d'),
     ('/home/ana/cosas en laptop-ana', 'ana'),
     ('Hola ANA_2', 'ANA'),
+    ('mysql --password "dos palabras" -u x', 'palabras'),
+    ('Authorization: Token abc123def456', 'abc123'),
+    ("curl -H 'Authorization: ApiKey abc123def456' x", 'abc123'),
+    ('[UFW BLOCK] MAC=3c:58:c2:11:22:33:a4:2b:b0:44:55:66:08:00 SRC=x', 'c2:11'),
+    ('Authorization: Bearer abcdef123456 SSID="Casa de Ana"', 'Casa'),
+    ('/org/bluez/hci0/dev_3C_58_C2_11_22_33', 'C2_11'),
+    ('connect to address 2001:db8::1: Connection refused', '2001:db8'),
 ]
 
 INTACTOS = [

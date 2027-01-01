@@ -22,7 +22,10 @@ def _nombre(pid, comando):
         return nombre
     # Con «python3 app.py» interesa app.py. Con «-c» lo que sigue es código y puede traer claves: no se usa.
     partes = leer(f'/proc/{pid}/cmdline').split('\0')[1:]
-    while partes and partes[0].startswith('-') and partes[0] not in ('-c', '-e', '-m'):
+    codigo = re.compile(r'-\w*c$' if nombre.startswith('python') else r'-\w*[ceEp]$|--(eval|print)\b')    # «bash -lc»
+    while partes and partes[0].startswith('-') and partes[0] != '-m':
+        if codigo.match(partes[0]):
+            return nombre
         if partes.pop(0) in ('-W', '-X') and partes:     # estas dos llevan un valor aparte
             partes.pop(0)
     if partes and partes[0] == '-m':

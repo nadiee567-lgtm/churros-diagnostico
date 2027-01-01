@@ -26,15 +26,16 @@ REGLAS = [(re.compile(p, re.I | re.X | re.S), por) for p, por in [
     (r'\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}', r'\1 [clave]'),
     # clave=valor, "clave": "valor", --clave valor
     (rf'((?:[\w-]{{0,40}}{CLAVE}[\w-]{{0,40}})["\']?\s*[=:]\s*)(?!\[clave\])(?:"[^"\n]*"|\'[^\'\n]*\'|[^\s,;&]+)', r'\1[clave]'),
-    (rf'(--?[\w-]{{0,40}}{CLAVE}[\w-]{{0,40}}\s+)(?!\[clave\])[^\s-]\S*', r'\1[clave]'),
+    (rf'(--?[\w-]{{0,40}}{CLAVE}[\w-]{{0,40}}\s+)(?!\[clave\])(?:"[^"\n]*"|\'[^\'\n]*\'|[^\s-]\S*)', r'\1[clave]'),
     (r'\b(?:gh[pousr]_|github_pat_|glpat-|sk-|xox[abprs]-|AKIA|AIza)[A-Za-z0-9_-]{10,}', '[clave]'),
     (r'\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*', '[clave]'),
     (r'\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b', '[id]'),
-    (r'(?<![0-9a-f:])(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}(?![0-9a-f:])', '[mac]'),
+    (r'(?<![0-9a-f:])(?:[0-9a-f]{2}[:_-]){5,}[0-9a-f]{2}(?![0-9a-f:])', '[mac]'),
     (r'\b[0-9a-f]{32,}\b', '[id]'),
     (r'\b((?:serial(?:\ ?number)?|n[uú]mero\ de\ serie|s/n)\s*[:=]\s*)\S+', r'\1[id]'),
     (r'\b(e?ssid\s*[:=]?\s*)(?:"[^"\n]*"|\'[^\'\n]*\'|[^\s,;]+)', r'\1[red]'),
     (rf'(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.(?!(?:{"|".join(UNIDADES)})\b)[a-z]{{2,}}\b', '[correo]'),
+    (r'(\bauthorization["\']?\s*[=:]\s*["\']?)[^\n"\']+', r'\1[clave]'),        # va al final: se lleva el resto de la línea
 ]]
 # Primero IPv6: algunas llevan una IPv4 al final.
 IPS = [re.compile(r'(?<![\w.:])[0-9A-Fa-f]{0,4}(?::[0-9A-Fa-f]{0,4}){2,7}(?:(?:\.\d{1,3}){3})?(?![\w:])'),
@@ -42,11 +43,14 @@ IPS = [re.compile(r'(?<![\w.:])[0-9A-Fa-f]{0,4}(?::[0-9A-Fa-f]{0,4}){2,7}(?:(?:\
 
 
 def _ip(m):
+    texto, cola = m[0], ''
+    if texto.endswith(':') and not texto.endswith('::'):
+        texto, cola = texto[:-1], ':'       # «connect to 2001:db8::1: refused»
     try:
-        ip = ipaddress.ip_address(m[0])
+        ip = ipaddress.ip_address(texto)
     except ValueError:
         return m[0]         # una hora, una versión…
-    return m[0] if ip.is_loopback or ip.is_unspecified else '[ip]'
+    return m[0] if ip.is_loopback or ip.is_unspecified else '[ip]' + cola
 
 
 def nombres_propios():

@@ -2,6 +2,7 @@
 import json
 import shutil
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 from . import componentes, guardado
@@ -20,7 +21,7 @@ def _paquetes():
             for x in correr(*orden, espera=30).splitlines():
                 c = x.split()
                 if orden[0] == 'dpkg-query':
-                    if c[0] != 'ii':
+                    if c[0] not in ('ii', 'hi'):      # hi: instalado y retenido con apt-mark hold
                         continue
                     c = c[1:]
                 salida.setdefault(c[0], set()).add(c[1])        # puede haber varios núcleos a la vez
@@ -34,7 +35,11 @@ def _servicios():
 
 
 def _piezas(leer):
-    return {p.ids: f'{p.nombre} ({p.controlador})' if p.controlador else p.nombre for p in leer()}
+    piezas = Counter((p.ids, f'{p.nombre} ({p.controlador})' if p.controlador else p.nombre) for p in leer())
+    salida = {}
+    for (ids, nombre), n in piezas.items():
+        salida.setdefault(ids, []).append(f'{nombre} ×{n}' if n > 1 else nombre)
+    return {ids: ', '.join(sorted(nombres)) for ids, nombres in salida.items()}
 
 
 PARTES = {      # clave: (título, cómo se lee). Cada una es un diccionario {cosa: cómo está}
@@ -80,7 +85,7 @@ def diferencias(antes, ahora):
             elif k not in b:
                 filas.append((a[k], _('Ya no está')) if piezas else (k, _('Ya no: {estado}').format(estado=a[k])))
             else:
-                filas.append((k, _('Antes {antes}, ahora {ahora}').format(antes=a[k], ahora=b[k])))
+                filas.append((b[k] if piezas else k, _('Antes {antes}, ahora {ahora}').format(antes=a[k], ahora=b[k])))
         salida.append((titulo, filas))
     return salida
 

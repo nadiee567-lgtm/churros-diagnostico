@@ -72,8 +72,12 @@ def bateria():
     return None
 
 
+def muy_caliente(t):
+    return t.limite >= 50 and t.grados >= t.limite - 3      # menos de 50 °C no es un límite creíble
+
+
 def temperaturas():
-    """La más alta de cada pieza conocida."""
+    """La más alta de cada pieza conocida, pero gana la que llegó a su límite aunque otra marque más."""
     salida = {}
     for h in glob.glob('/sys/class/hwmon/hwmon*'):
         nombre = SENSORES.get(leer(f'{h}/name'))
@@ -82,7 +86,7 @@ def temperaturas():
             if not grados.isdigit():
                 continue
             t = Temperatura(nombre, round(int(grados) / 1000), round(int(limite) / 1000) if limite.isdigit() else 0)
-            salida[nombre] = max(salida.get(nombre, t), t, key=lambda x: x.grados)
+            salida[nombre] = max(salida.get(nombre, t), t, key=lambda x: (muy_caliente(x), x.grados))
     return [salida[k] for k in sorted(salida, reverse=True)]
 
 

@@ -113,7 +113,7 @@ def memoria_agotada():
     pedir_diario()
     texto = correr('journalctl', '-q', '--since', '-7d', '--no-pager', '-o', 'cat', '_TRANSPORT=kernel', 'PRIORITY=3',
                    '+', '_SYSTEMD_UNIT=systemd-oomd.service')
-    muertos = re.findall(r'Killed process \d+ \((.+?)\)', texto)
+    muertos = re.findall(r'Killed process \d+ \((.+)\)', texto)
     muertos += [x.split('/')[-1] for x in re.findall(r'^Killed (/\S+) due to', texto, re.M)]
     if not muertos:
         return []
@@ -143,7 +143,7 @@ def bateria():
 def temperatura():
     return [Problema(_('{nombre}: está muy caliente ({grados} °C)').format(nombre=t.nombre, grados=t.grados),
                      _('Destapa las rejillas, quita el polvo y no la uses sobre la cama.'), grave=True)
-            for t in componentes.temperaturas() if t.limite > 60 and t.grados >= t.limite - 3]
+            for t in componentes.temperaturas() if componentes.muy_caliente(t)]
 
 
 def controladores():

@@ -364,15 +364,19 @@ class Ventana(Adw.ApplicationWindow):
 
         def buscar():
             de = datos.paquete(c.ruta)
-            return de, cambios.antes_de(c.fechas[-1], propio=de)
+            try:
+                return de, cambios.antes_de(c.fechas[-1], propio=de), ''
+            except datos.NoSePudo as e:
+                return de, [], str(e)
 
         def listo(valor, error):
             if error:
                 antes.set_subtitle(str(error))
+                de_quien.set_subtitle(_('No se pudo leer'))
                 return
-            de, lista = valor
-            antes.set_subtitle(_('En los 3 días antes del primer cierre: {cambios}. No siempre es la causa.').format(
-                cambios=cambios.cuantos(lista)) if lista else _('Nada en los 3 días antes del primer cierre'))
+            de, lista, aviso = valor
+            antes.set_subtitle(aviso or (_('En los 3 días antes del primer cierre: {cambios}. No siempre es la causa.').format(
+                cambios=cambios.cuantos(lista)) if lista else _('Nada en los 3 días antes del primer cierre')))
             for t in informe.resumen_de(lista):
                 antes.add_row(fila(t))
             de_quien.set_subtitle(de or _('No viene de un paquete del sistema'))

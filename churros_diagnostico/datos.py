@@ -69,7 +69,7 @@ SENALES = {
 }
 
 # Aquí el archivo no dice qué se cerró: «python3.13» puede ser cualquier app.
-INTERPRETES = re.compile(r'(python|perl|ruby|node|gjs|java|bash|dash|sh|busybox|coreutils)[\d.]*(-console)?$')
+INTERPRETES = re.compile(r'(python|perl|ruby|node|gjs|java|bash|dash|sh|busybox|coreutils)-?[\d.]*(-console)?$')
 
 Cierre = namedtuple('Cierre', 'programa ruta senal fechas mensaje')     # fechas: la más reciente primero
 
@@ -128,7 +128,7 @@ def paquete(ruta):
                 salida = correr(*orden).strip().splitlines()[0]
             except (NoSePudo, IndexError):
                 continue
-            return salida.split(': ')[0] if orden[0] == 'dpkg' else salida
+            return salida.split(':')[0] if orden[0] == 'dpkg' else salida      # sin «:amd64», como en cambios.py
     return ''
 
 
